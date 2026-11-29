@@ -71,7 +71,6 @@ Custom inline SVGs throughout, matching the nautical-cartographic theme. These s
    - llmstxt.social → signal flag
    - Map My Patch → map with drawn boundary
    - The List → ship's log/manifest
-   - Questions for Action → compass needle
 4. **Frameworks section**: Garden/organic illustrations for facilitation tools:
    - Garden of Ideas → seeds/sprouts
    - Theory of Change → path/journey

@@ -91,7 +91,6 @@ Across the work, recurring themes include:
 - **Stackmap:** Open-source tooling for documenting organisational technology infrastructure, including systems, costs, risks and responsibilities. https://stackmap.org
 - **The List:** UK funding data and discovery. https://the-list.uk
 - **Map My Patch:** Neighbourhood and place-based mapping. https://mapmypatch.co.uk
-- **Questions for Action:** A tool for collecting and prioritising questions to support better decisions and action. https://questionsforaction.com
 
 ## Open frameworks and resources
 
