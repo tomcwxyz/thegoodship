@@ -1,6 +1,6 @@
 import {respond} from '../../../_lib/shipyard.mjs';
 import {chatAvailable,disabled,secureWrite,readChatJson,cleanHistory,cleanNotes,
-   digestToken,safeModelAnswer,CHAT_LIMIT,chatDailyMax,chatDailyBudget} from '../../../_lib/shipyard-chat.mjs';
+   digestToken,safeModelAnswer,applyConceptTurnPolicy,CHAT_LIMIT,chatDailyMax,chatDailyBudget} from '../../../_lib/shipyard-chat.mjs';
 
 const PROMPT=`You are Shipyard at The Good Ship, a UK consultancy. Your job is to get a good-enough concept for a privately reviewed prototype, not a full specification. People have about three minutes.
 
@@ -92,7 +92,7 @@ export async function onRequestPost({request,env}){
     });
     if(!response.ok)throw new Error('AI provider unavailable');
     completion=await response.json();
-    const data=safeModelAnswer(parseModelJson(completion),history.at(-1).content);
+    const data=applyConceptTurnPolicy(safeModelAnswer(parseModelJson(completion),history.at(-1).content),history);
     return respond({ok:true,...data});
   }catch{
     // No raw conversation text or provider response in public error details/logs.
