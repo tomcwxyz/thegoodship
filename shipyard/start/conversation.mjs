@@ -35,6 +35,8 @@ export function briefFromConversation(notes,history=[]){
   for(const [key,label] of FIELDS){
     lines.push(label,cleanText(notes?.[key]?.value)||'Still to explore','');
   }
+  const visitorWords=history.filter(m=>m.role==='user').map(m=>cleanText(m.content,1500));
+  if(visitorWords.length)lines.push('Your original words',...visitorWords,'');
   lines.push('Possible routes to consider',
     '• Improve the current way of working, rather than building anything new.',
     '• Explore an existing or open-source tool.',
@@ -77,6 +79,9 @@ export function previewReply(message,notes,asked=[]){
     constraints:'Is there anything we should be careful about — budget, existing systems, data, or your team’s time?'
   };
   let reply='';
+  if(asked.length>=1 || /\b(show me|show us|get started|go ahead|prototype)\b/i.test(text)){
+    return {reply:'You can request a prototype now, or add anything else you think matters.',patch,focus:'review',ready:true,preview:true};
+  }
   if(focus){
     const lead=asked.length===0
       ? 'That gives us something concrete to explore.'
@@ -91,7 +96,7 @@ export function previewReply(message,notes,asked=[]){
 }
 
 export function submissionFields(notes,history=[]){
-  const problem=cleanText(notes?.problem?.value,2000);
+  const problem=cleanText(notes?.problem?.value,2000)||cleanText(history.find(m=>m.role==='user')?.content,2000);
   const outcome=cleanText(notes?.outcome?.value,1200);
   return {
     problem:problem.length>=20 ? problem : 'An early idea that needs more discussion: '+(problem||'No clear problem described yet'),
