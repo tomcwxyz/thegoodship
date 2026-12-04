@@ -56,6 +56,10 @@ function renderNotes(){
   }
   const hasWords=state.history.some(m=>m.role==='user');
   el('review').disabled=!hasWords;
+  el('request-prototype').hidden=!hasWords;
+  el('request-prototype').disabled=!hasWords;
+  el('send').classList.toggle('btn-secondary',hasWords);
+  if(!el('review-screen').hidden)el('brief').textContent=briefFromConversation(state.notes,state.history);
   el('copy').disabled=!hasWords;
 }
 
@@ -82,7 +86,7 @@ async function copyBrief(){
     sayStatus('Your idea brief has been copied.');
     el('submit-status').textContent='Your idea brief has been copied.';
   }catch{
-    sayStatus('Copying was blocked. Open Review my idea and select the brief to copy it.');
+    sayStatus('Copying was blocked. Open Request a prototype and expand the brief to copy it.');
     el('submit-status').textContent='Select the brief above to copy it.';
   }
 }
@@ -214,13 +218,14 @@ el('chat-form').addEventListener('submit',async event=>{
   state.pending=true;el('send').disabled=true;
   input.value='';sayStatus('Thinking about what you said…');
   message('user',value);
+  renderNotes();
   el('starters').hidden=true;
   try{
     const answer=await respond();
     state.notes=updateNotes(state.notes,answer.patch);
     message('assistant',answer.reply);
     renderNotes();
-    sayStatus(answer.ready?'You can review your idea whenever you like.':'');
+    sayStatus(answer.ready?'You can request a prototype now, or add anything else that matters.':'');
   }catch(error){
     // Preserve the person's message and allow retry without duplicating it.
     sayStatus(error.message||'The guide is not responding. Your words are still here.');
@@ -248,6 +253,7 @@ document.querySelectorAll('[data-starter]').forEach(button=>{
   });
 });
 el('review').addEventListener('click',showReview);
+el('request-prototype').addEventListener('click',showReview);
 el('copy').addEventListener('click',copyBrief);
 el('copy-brief').addEventListener('click',copyBrief);
 el('return').addEventListener('click',()=>{
@@ -264,6 +270,7 @@ async function ensureIntakeCaptcha(){
   }catch{el('submit-status').textContent='Could not load verification. Please copy your brief or book a conversation.';}
 }
 el('review').addEventListener('click',ensureIntakeCaptcha);
+el('request-prototype').addEventListener('click',ensureIntakeCaptcha);
 
 el('review-form').addEventListener('submit',async event=>{
   event.preventDefault();
