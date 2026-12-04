@@ -26,6 +26,7 @@
   <header class="wrap"><h1>Shipyard — private review</h1><p>A place to judge ideas before anything is built or shared. Your assessment matters more than whatever an agent might suggest.</p></header>
   <main class="wrap">
     <div class="warning"><strong>Private, manual workflow.</strong> Nothing on this screen sends email, releases a prototype or publishes a gallery item. Your prototype and price approvals are recorded separately and invalidated whenever you revise the draft. A later release workflow will need another explicit sign-off.</div>
+    <p><a href="./prototype.html">Open the prototype workshop ↗</a> · Fictional pilot ideas only.</p>
     <p id="notice" role="status" aria-live="polite">Checking access…</p>
     <div class="grid" id="workspace" hidden>
       <aside class="list" aria-label="Incoming ideas">
@@ -57,6 +58,7 @@
         </div>
         <div class="draft">
           <h2>Review and assessment</h2>
+          <p><a id="generate-prototype" hidden>Generate a demonstration from this enquiry ↗</a></p>
           <div class="field"><label for="state">Enquiry state</label><select id="state"><option value="new">New</option><option value="reviewing">Reviewing</option><option value="needs_detail">Needs more information</option><option value="declined">Not proceeding</option><option value="internally_approved">Approved internally (NOT SENT)</option></select></div>
           <button class="secondary" id="save-state">Update state</button>
           <div class="field"><label for="prototypeUrl">Private prototype preview (HTTPS)</label><input id="prototypeUrl" type="url" placeholder="https://preview.example.com/"><small>Only add a URL after checking that the link and demonstration data are safe to share later.</small></div>
