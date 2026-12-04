@@ -58,7 +58,8 @@
         </div>
         <div class="draft">
           <h2>Review and assessment</h2>
-          <p><a id="generate-prototype" hidden>Generate a demonstration from this enquiry ↗</a></p>
+          <div id="generated-prototypes" hidden><h3>Generated prototypes</h3><p>Review the exact saved version in the workshop. No price is required at this stage.</p><p><a id="generate-prototype">Generate a demonstration from this enquiry ↗</a></p><div id="generated-versions" aria-live="polite"></div></div>
+          <h3>Manual prototype and quotation record</h3>
           <div class="field"><label for="state">Enquiry state</label><select id="state"><option value="new">New</option><option value="reviewing">Reviewing</option><option value="needs_detail">Needs more information</option><option value="declined">Not proceeding</option><option value="internally_approved">Approved internally (NOT SENT)</option></select></div>
           <button class="secondary" id="save-state">Update state</button>
           <div class="field"><label for="prototypeUrl">Private prototype preview (HTTPS)</label><input id="prototypeUrl" type="url" placeholder="https://preview.example.com/"><small>Only add a URL after checking that the link and demonstration data are safe to share later.</small></div>
@@ -73,7 +74,7 @@
           <p class="muted">Saving a changed draft invalidates both previous approvals. Approve each new version separately.</p>
           <button id="save-review">Save draft</button>
           <div class="review-check" id="review-check" aria-live="polite">
-            <p id="prototype-check"></p><p id="quote-check"></p><p>Delivery: unavailable until a separate approved sending workflow is built.</p>
+            <p id="prototype-check"></p><p id="quote-check"></p><p>Delivery: unavailable. Generated prototype approvals are recorded in the workshop, independently of the manual URL and quotation record.</p>
           </div>
           <div class="row"><button class="secondary" id="approve-prototype">Approve prototype</button><button class="secondary" id="approve-quote">Approve quote</button><button id="internal-ready">Mark internally approved</button></div>
           <p id="review-message" role="status" aria-live="polite"></p>
