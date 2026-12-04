@@ -118,3 +118,10 @@ Functional Cloudflare Pages and D1 integration tests still need configured previ
 4. Bounded sandboxed prototype agent with test summary and immutable artifact versions.
 5. Task-based costing, separate price approval and then a separately approved, idempotent delivery outbox.
 6. New, better gallery demonstrations; keep them separate from private client enquiries.
+
+
+## Private production pilot (December 2026)
+
+For the private pilot, all `/api/shipyard/*` routes now require a verified Cloudflare Access JWT for an email in `SHIPYARD_ADMIN_EMAILS` via directory middleware. This applies regardless of hostname, including direct Pages requests, and fails closed if Access settings are absent. The static demo can still be viewed without using the real API. This supersedes the anonymous live-AI test configuration above: the public AI and intake journeys require a separately reviewed change to this gate before launch.
+
+Production pilot acceptance: protect `/shipyard/start`, `/shipyard/admin` and `/api/shipyard` with the same Access application and audience; keep intake false and cap daily model calls at 20. Verify anonymous requests are denied at both the custom domain and default Pages hostname, then verify the owner's signed session, Turnstile hostname, D1 schema and real AI response with fictional data. Never share a signed Access token. No public launch or collection of client information is approved.
