@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
+import {onRequest as pilotGate} from '../functions/api/shipyard/_middleware.js';
 import {onRequestGet as config} from '../functions/api/shipyard/config.js';
 import {onRequestPost as submitIdea} from '../functions/api/shipyard/ideas.js';
 import {onRequestGet as listIdeas} from '../functions/api/shipyard/admin/ideas.js';
@@ -225,4 +226,45 @@ test('saving edits invalidates previous approvals and changes the version',async
     assert.match(JSON.stringify(statements),/140000/);
     assert.match(JSON.stringify(statements),/210000/);
   });
+});
+
+
+test('private pilot middleware rejects anonymous and forged requests on every API hostname', async()=>{
+  const env={...adminEnv,SHIPYARD_DB:new FakeD1()};
+  let continued=0;
+  const next=async()=>{continued++;return new Response('unexpected');};
+  const signed=await signingFixture();
+  const routes=['config','ideas','conversation/config','conversation/start','conversation/message','admin/ideas','admin/review'];
+  for(const host of ['good-ship.co.uk','thegoodship.pages.dev','branch.thegoodship.pages.dev']){
+    for(const route of routes){
+      const req=new Request('https://'+host+'/api/shipyard/'+route);
+      assert.equal((await pilotGate({request:req,env,next})).status,403);
+    }
+  }
+  const pieces=signed.jwt.split('.');
+  pieces[2]=(pieces[2][0]==='A'?'B':'A')+pieces[2].slice(1);
+  await withFakeFetch(signed.fetch,async()=>{
+    const forged=new Request('https://thegoodship.pages.dev/api/shipyard/conversation/message',{
+      headers:{'cf-access-jwt-assertion':pieces.join('.')}
+    });
+    assert.equal((await pilotGate({request:forged,env,next})).status,403);
+  });
+  assert.equal(continued,0);
+  assert.equal(env.SHIPYARD_DB.queries.length,0);
+});
+
+test('private pilot middleware permits a verified allowlisted identity and fails closed on missing configuration',async()=>{
+  const signed=await signingFixture();
+  const req=new Request('https://good-ship.co.uk/api/shipyard/conversation/config',{
+    headers:{'cf-access-jwt-assertion':signed.jwt}
+  });
+  let continued=0;
+  const next=async()=>{continued++;return new Response('allowed');};
+  assert.equal((await pilotGate({request:req,env:{},next})).status,403);
+  assert.equal((await pilotGate({request:req,env:{...adminEnv,SHIPYARD_ADMIN_EMAILS:'someone-else@example.org'},next})).status,403);
+  await withFakeFetch(signed.fetch,async()=>{
+    const response=await pilotGate({request:req,env:adminEnv,next});
+    assert.equal(await response.text(),'allowed');
+  });
+  assert.equal(continued,1);
 });
