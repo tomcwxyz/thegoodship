@@ -1,17 +1,23 @@
 import {respond,authorisedAdmin,sameOriginJson,readSmallJSON} from '../../../_lib/shipyard.mjs';
 import {validatePrototype,buildPrototypePrompt,artefactDigest,RENDERER_VERSION} from '../../../_lib/shipyard-prototype.mjs';
+import {isPrototypeId,verifiedSpec,getDecision,listPrototypes} from '../../../_lib/shipyard-prototype-review.mjs';
 
 export async function onRequestGet({request,env}){
   if(!await authorisedAdmin(request,env))return respond({ok:false,error:'Not authorised'},403);
-  const id=new URL(request.url).searchParams.get('id')||'';
-  if(!/^[0-9a-f-]{36}$/.test(id))return respond({ok:false,error:'Invalid prototype'},400);
+  const params=new URL(request.url).searchParams;
+  const id=params.get('id')||'',ideaId=params.get('idea');
+  if(!id){
+    if(ideaId!==null&&!isPrototypeId(ideaId))return respond({ok:false,error:'Invalid idea'},400);
+    try{return respond({ok:true,prototypes:await listPrototypes(env.SHIPYARD_DB,ideaId)});}
+    catch{return respond({ok:false,error:'Prototype storage unavailable'},503);}
+  }
+  if(!isPrototypeId(id))return respond({ok:false,error:'Invalid prototype'},400);
   try{
-    const row=await env.SHIPYARD_DB.prepare('SELECT id,spec_json,digest,renderer_version FROM shipyard_prototypes WHERE id=?').bind(id).first();
+    const row=await env.SHIPYARD_DB.prepare('SELECT id,idea_id,spec_json,digest,renderer_version FROM shipyard_prototypes WHERE id=?').bind(id).first();
     if(!row)return respond({ok:false,error:'Prototype not found'},404);
-    const spec=validatePrototype(JSON.parse(row.spec_json));
-    if(row.renderer_version!==RENDERER_VERSION||await artefactDigest(spec)!==row.digest)
-      return respond({ok:false,error:'Prototype version or integrity check failed'},409);
-    return respond({ok:true,id:row.id,spec,digest:row.digest,rendererVersion:row.renderer_version});
+    let spec;
+    try{spec=await verifiedSpec(row);}catch{return respond({ok:false,error:'Prototype version or integrity check failed'},409);}
+    return respond({ok:true,id:row.id,ideaId:row.idea_id,spec,digest:row.digest,rendererVersion:row.renderer_version,review:await getDecision(env.SHIPYARD_DB,id)});
   }catch{return respond({ok:false,error:'Prototype storage unavailable'},503);}
 }
 export async function onRequestPost({request,env}){
@@ -23,10 +29,13 @@ export async function onRequestPost({request,env}){
   try{body=await readSmallJSON(request,16000);}catch{return respond({ok:false,error:'Invalid request'},400);}
   if(!body||body.fictional!==true)return respond({ok:false,error:'Confirm fictional test data only'},400);
   const ideaId=body.ideaId||null;
-  if(ideaId!==null&&(typeof ideaId!=='string'||!/^[0-9a-f-]{36}$/.test(ideaId)))return respond({ok:false,error:'Invalid idea'},400);
+  if(ideaId!==null&&!isPrototypeId(ideaId))return respond({ok:false,error:'Invalid idea'},400);
   let idea=typeof body.idea==='string'?body.idea.trim():'';
   const db=env.SHIPYARD_DB;
   try{
+    // Check the migration before spending a provider call.
+    await db.prepare('SELECT id FROM shipyard_prototypes LIMIT 1').first();
+    await db.prepare('SELECT prototype_id FROM shipyard_prototype_review_events LIMIT 1').first();
     if(ideaId){
       const row=await db.prepare('SELECT problem,people,current_approach,outcome,conversation_json FROM shipyard_ideas WHERE id=?').bind(ideaId).first();
       if(!row)return respond({ok:false,error:'Idea not found'},404);
@@ -58,6 +67,6 @@ export async function onRequestPost({request,env}){
     const id=crypto.randomUUID(),digest=await artefactDigest(spec),at=new Date().toISOString();
     await db.prepare('INSERT INTO shipyard_prototypes (id,idea_id,created_at,created_by,spec_json,digest,model,renderer_version) VALUES (?,?,?,?,?,?,?,?)')
       .bind(id,ideaId,at,admin,JSON.stringify(spec),digest,model,RENDERER_VERSION).run();
-    return respond({ok:true,id,digest,spec,rendererVersion:RENDERER_VERSION},201);
+    return respond({ok:true,id,ideaId,digest,spec,rendererVersion:RENDERER_VERSION,review:{revision:0,decision:'pending'}},201);
   }catch{return respond({ok:false,error:'Could not save the prototype'},503);}
 }
