@@ -108,6 +108,9 @@ function select(id) {
   text('idea-contact',[selected.contact_name,selected.contact_email].filter(Boolean).join(' · '));
   text('idea-organisation',selected.organisation);
   renderConversation(selected);
+  const generate=get('generate-prototype');
+  generate.hidden=demoMode;
+  if(!demoMode)generate.href='./prototype.html?idea='+encodeURIComponent(selected.id);
   get('state').value=selected.state;
   const preview=get('open-preview');
   preview.hidden=!selected.prototype_url;
