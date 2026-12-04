@@ -14,7 +14,7 @@ on:
   pull_request:
     paths:
       - 'shipyard/**'
-      - 'functions/_lib/shipyard.mjs'
+      - 'functions/_lib/shipyard*.mjs'
       - 'functions/api/shipyard/**'
       - 'test/shipyard-*.test.mjs'
       - '.github/workflows/shipyard-validation.yml'
@@ -54,6 +54,12 @@ jobs:
           node --check shipyard/start/conversation.mjs
           node --check shipyard/admin/admin.js
           node --check shipyard/admin/demo.js
+          node --check shipyard/admin/prototype.js
+          node --check shipyard/admin/prototype-renderer.mjs
+          node --check functions/api/shipyard/admin/prototype.js
+          node --check functions/api/shipyard/admin/prototype-review.js
+          node --check functions/_lib/shipyard-prototype-review.mjs
+          node --check functions/_lib/shipyard-prototype.mjs
           node --check shipyard/gallery/try.js
       - name: Run Shipyard security and interaction tests
-        run: node --test test/shipyard-gallery.test.mjs test/shipyard-intake.test.mjs test/shipyard-routes.test.mjs test/shipyard-demo.test.mjs test/shipyard-brief.test.mjs test/shipyard-conversation.test.mjs test/shipyard-sqlite-integration.test.mjs
+        run: node --test test/shipyard-gallery.test.mjs test/shipyard-intake.test.mjs test/shipyard-routes.test.mjs test/shipyard-demo.test.mjs test/shipyard-brief.test.mjs test/shipyard-conversation.test.mjs test/shipyard-sqlite-integration.test.mjs test/shipyard-prototype.test.mjs
