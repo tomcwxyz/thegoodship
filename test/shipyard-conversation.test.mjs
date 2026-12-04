@@ -5,7 +5,7 @@ import {
   blankNotes,updateNotes,previewReply,briefFromConversation,submissionFields
 } from '../shipyard/start/conversation.mjs';
 import {
-  chatAvailable,cleanHistory,cleanNotes,safeModelAnswer,CHAT_LIMIT
+  chatAvailable,cleanHistory,cleanNotes,safeModelAnswer,applyConceptTurnPolicy,CHAT_LIMIT
 } from '../functions/_lib/shipyard-chat.mjs';
 import {onRequestGet as config} from '../functions/api/shipyard/conversation/config.js';
 import {onRequestPost as start} from '../functions/api/shipyard/conversation/start.js';
@@ -65,7 +65,8 @@ test('local preview prompts for gaps without claiming to be an AI',()=>{
   const second=previewReply('Volunteers and our coordinator',notes,['people']);
   notes=updateNotes(notes,second.patch);
   assert.equal(notes.people.value,'Volunteers and our coordinator');
-  assert.match(second.reply,/What happens at the moment/);
+  assert.equal(second.ready,true);
+  assert.match(second.reply,/request a prototype/i);
   assert.match(briefFromConversation(notes),/Improve the current way of working/);
 });
 
@@ -180,4 +181,30 @@ test('invalid Turnstile hostname cannot create a session',async()=>{
     assert.equal(result.status,400);
     assert.equal(db.statements.length,0);
   });
+});
+
+
+test('concept discovery offers review after one clarification even when the model asks more',()=>{
+  const answer={reply:'What other features should it have?',ready:false,focus:'constraints',patch:{people:{value:'Volunteers'}}};
+  const history=[{role:'user',content:'We need a tablet sign-in for our food pantry.'},{role:'assistant',content:'Who uses it?'},{role:'user',content:'Volunteers, with unreliable Wi-Fi.'}];
+  const next=applyConceptTurnPolicy(answer,history);
+  assert.equal(next.ready,true);
+  assert.match(next.reply,/request a prototype/i);
+  assert.doesNotMatch(next.reply,/\?/);
+  assert.deepEqual(next.patch,answer.patch);
+});
+
+test('a direct request to see something ends questioning immediately',()=>{
+  const answer={reply:'What features?',ready:false,patch:{}};
+  assert.equal(applyConceptTurnPolicy(answer,[{role:'user',content:'Can you just show me something?'}]).ready,true);
+});
+
+test('a clear opening can progress without a second message, even if notes are not captured',()=>{
+  const history=[{role:'user',content:'We run a food pantry and need an offline tablet check-in instead of paper.'}];
+  const fields=submissionFields(blankNotes(),history);
+  assert.equal(fields.problem,history[0].content);
+  assert.equal(fields.conversation[0].content,history[0].content);
+  assert.match(briefFromConversation(blankNotes(),history),/offline tablet check-in/);
+  const ready={ready:true,reply:'We could explore an offline tablet check-in. You can request a prototype.',patch:{}};
+  assert.deepEqual(applyConceptTurnPolicy(ready,history),ready);
 });
