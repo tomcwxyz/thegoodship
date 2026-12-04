@@ -92,6 +92,27 @@ function renderList() {
     list.append(button);
   }
 }
+async function renderGeneratedVersions(ideaId){
+  const list=get('generated-versions');
+  list.replaceChildren();
+  const message=document.createElement('p');message.textContent='Checking saved demonstrations…';list.append(message);
+  try{
+    const response=await apiFetch('/api/shipyard/admin/prototype?idea='+encodeURIComponent(ideaId),{headers:{accept:'application/json'}});
+    const data=await response.json();
+    if(!response.ok||!data.ok)throw Error(data.error||'Unable to load versions');
+    if(selected?.id!==ideaId)return;
+    list.replaceChildren();
+    if(!data.prototypes.length){message.textContent='No generated versions yet.';list.append(message);}
+    for(const version of data.prototypes){
+      const p=document.createElement('p'),a=document.createElement('a'),meta=document.createElement('small');
+      a.href='./prototype.html?id='+encodeURIComponent(version.id);a.textContent=version.title;
+      meta.textContent=' · '+version.decision+' · '+new Date(version.createdAt).toLocaleString('en-GB');
+      p.append(a,meta);list.append(p);
+    }
+  }catch{
+    if(selected?.id===ideaId){message.textContent='Prototype workshop unavailable. Check the database migration.';list.replaceChildren(message);}
+  }
+}
 function select(id) {
   selected=ideas.find(idea=>idea.id===id) || null;
   get('detail').hidden=!selected;
@@ -109,8 +130,8 @@ function select(id) {
   text('idea-organisation',selected.organisation);
   renderConversation(selected);
   const generate=get('generate-prototype');
-  generate.hidden=demoMode;
-  if(!demoMode)generate.href='./prototype.html?idea='+encodeURIComponent(selected.id);
+  get('generated-prototypes').hidden=demoMode;
+  if(!demoMode){generate.href='./prototype.html?idea='+encodeURIComponent(selected.id);renderGeneratedVersions(selected.id);}
   get('state').value=selected.state;
   const preview=get('open-preview');
   preview.hidden=!selected.prototype_url;
