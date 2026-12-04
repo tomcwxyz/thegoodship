@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {DatabaseSync} from 'node:sqlite';
+import {getDecision,recordDecision,listPrototypes} from '../functions/_lib/shipyard-prototype-review.mjs';
+import {onRequestPost as reviewPrototype} from '../functions/api/shipyard/admin/prototype-review.js';
 import {validatePrototype,artefactDigest,buildPrototypePrompt} from '../functions/_lib/shipyard-prototype.mjs';
 import {renderPrototype} from '../shipyard/admin/prototype-renderer.mjs';
 import {onRequestGet,onRequestPost} from '../functions/api/shipyard/admin/prototype.js';
@@ -52,4 +56,49 @@ test('renderer supports adding records, filtering and status changes with text-o
   filter.value='Complete';filter.listeners.change();
   assert.equal(list.children.length,1);
   assert.equal(caveats.children.length,4);
+});
+
+
+test('anonymous callers cannot approve or revoke prototypes',async()=>{
+  const request=new Request('https://thegoodship.pages.dev/api/shipyard/admin/prototype-review',{method:'POST'});
+  assert.equal((await reviewPrototype({request,env:{}})).status,403);
+});
+test('real SQLite migration supports independent version-bound approval, history and revocation',async()=>{
+  const db=new DatabaseSync(':memory:');
+  try{
+    db.exec(await readFile(new URL('../shipyard/schema.sql',import.meta.url),'utf8'));
+    const migration=await readFile(new URL('../shipyard/migrations/0002_private_prototypes.sql',import.meta.url),'utf8');
+    db.exec(migration);db.exec(migration);
+    const d1={prepare(sql){return {bind(...params){return {
+      async first(){return db.prepare(sql).get(...params)||null;},
+      async all(){return {results:db.prepare(sql).all(...params)};},
+      async run(){return {meta:{changes:Number(db.prepare(sql).run(...params).changes)}};}
+    };}};}};
+    const id='11111111-1111-4111-8111-111111111111';
+    const other='22222222-2222-4222-8222-222222222222';
+    const spec=validatePrototype(sample),digest=await artefactDigest(spec);
+    const at='2026-12-04T12:00:00Z',reviewer='owner@example.test';
+    const insert=db.prepare('INSERT INTO shipyard_prototypes(id,idea_id,created_at,created_by,spec_json,digest,model,renderer_version) VALUES (?,NULL,?,?,?,?,?,?)');
+    insert.run(id,at,reviewer,JSON.stringify(spec),digest,'test','records-v1');
+    insert.run(other,at,reviewer,JSON.stringify(spec),digest,'test','records-v1');
+    const decide=(revision,decision,hash=digest)=>recordDecision(d1,{id,digest:hash,expectedRevision:revision,decision,reviewer,at});
+    assert.deepEqual(await getDecision(d1,id),{revision:0,decision:'pending'});
+    assert.equal((await decide(0,'approved','0'.repeat(64))).status,409);
+    assert.equal((await decide(0,'approved')).status,200);
+    assert.equal((await decide(0,'revoked')).status,409);
+    assert.equal((await decide(1,'approved')).status,409);
+    assert.equal((await getDecision(d1,id)).decision,'approved');
+    assert.equal((await getDecision(d1,other)).decision,'pending');
+    const versions=await listPrototypes(d1);
+    assert.equal(versions.length,2);
+    assert.equal(versions.find(x=>x.id===id).decision,'approved');
+    assert.equal((await listPrototypes(d1,'33333333-3333-4333-8333-333333333333')).length,0);
+    assert.equal((await decide(1,'revoked')).status,200);
+    assert.equal((await decide(2,'approved')).status,200);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM shipyard_prototype_review_events').get().n,3);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM shipyard_reviews').get().n,0,'prototype review requires no pricing row');
+    db.prepare('UPDATE shipyard_prototypes SET spec_json=? WHERE id=?').run(JSON.stringify({...spec,title:'Tampered title'}),id);
+    assert.equal((await decide(3,'revoked')).status,409);
+    assert.equal((await listPrototypes(d1)).length,1);
+  }finally{db.close();}
 });
