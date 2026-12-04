@@ -3,7 +3,7 @@
   "type": "web_page",
   "title": "Shipyard | From ideas to working tools · The Good Ship",
   "name": "Shipyard",
-  "description": "Explore an idea through natural conversation, see emerging notes and ask for a personal review. Every prototype and quote is reviewed by The Good Ship before being shared.",
+  "description": "Have an idea for a useful tool? Explore working examples, discover whether you need to build, and choose to Ship It or Learn & Ship with The Good Ship.",
   "language": "en-GB",
   "publisher": {
     "name": "The Good Ship",
@@ -12,7 +12,7 @@
   "canonical_url": "https://good-ship.co.uk/shipyard/",
   "source_page": "https://good-ship.co.uk/shipyard/",
   "json_url": "https://good-ship.co.uk/shipyard/page.json",
-  "version": "0.4",
+  "version": "0.1",
   "introduction": [
     {
       "type": "paragraph",
@@ -21,11 +21,11 @@
   ],
   "introduction_links": [
     {
-      "label": "Explore your idea",
+      "label": "explore your idea →",
       "url": "https://good-ship.co.uk/shipyard/start/"
     },
     {
-      "label": "Explore working examples",
+      "label": "see working examples",
       "url": "https://good-ship.co.uk/shipyard/gallery/"
     }
   ],
@@ -228,41 +228,68 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "These small interactive demonstrations use fictional data and help explore what a useful tool might look like."
+          "text": "Start with a small working example, not a big technical specification. These demonstration tools use fictional information and are here to help you imagine what's possible."
         },
         {
-          "type": "list_item",
-          "text": "Volunteer organiser — simple shift overview, with invented data."
-        },
-        {
-          "type": "list_item",
-          "text": "Grant reporting — funding tasks, owners and next steps, with invented data."
-        },
-        {
-          "type": "list_item",
-          "text": "Referral tracker — example statuses and fictional reference numbers only."
+          "type": "subheading",
+          "level": 4,
+          "text": "Organise volunteers"
         },
         {
           "type": "paragraph",
-          "text": "The gallery also links to existing working products: Drift, Map my Patch and Sets."
+          "text": "Explore shifts and the jobs that still need covering."
+        },
+        {
+          "type": "paragraph",
+          "text": "try the demonstration →"
+        },
+        {
+          "type": "subheading",
+          "level": 4,
+          "text": "Track grant reports"
+        },
+        {
+          "type": "paragraph",
+          "text": "Make reporting commitments, owners and next steps visible."
+        },
+        {
+          "type": "paragraph",
+          "text": "try the demonstration →"
+        },
+        {
+          "type": "subheading",
+          "level": 4,
+          "text": "Manage referrals"
+        },
+        {
+          "type": "paragraph",
+          "text": "See a simplified workflow, using invented reference numbers only."
+        },
+        {
+          "type": "paragraph",
+          "text": "try the demonstration →"
+        },
+        {
+          "type": "paragraph",
+          "text": "Browse the full gallery, including working products →"
         }
       ],
       "links": [
         {
-          "label": "Shipyard gallery",
-          "url": "https://good-ship.co.uk/shipyard/gallery/"
-        },
-        {
-          "label": "Volunteer organiser demo",
+          "label": "try the demonstration →",
           "url": "https://good-ship.co.uk/shipyard/gallery/try.html?example=volunteers"
         },
         {
-          "label": "Grant reporting demo",
+          "label": "try the demonstration →",
           "url": "https://good-ship.co.uk/shipyard/gallery/try.html?example=grants"
         },
         {
-          "label": "Referral tracker demo",
+          "label": "try the demonstration →",
           "url": "https://good-ship.co.uk/shipyard/gallery/try.html?example=referrals"
+        },
+        {
+          "label": "Browse the full gallery, including working products →",
+          "url": "https://good-ship.co.uk/shipyard/gallery/"
         }
       ]
     },
@@ -272,7 +299,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Every project is different. These are illustrative possibilities, not completed client case studies. Visit the separate gallery for things you can try."
+          "text": "Every project is different. These are possible types of work, not claims about completed client projects. Explore the separate gallery for things you can actually try."
         },
         {
           "type": "subheading",
@@ -444,7 +471,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Yes. The Shipyard gallery includes small interactive demonstrations using invented data, plus links to working products. They are not presented as completed client projects."
+          "text": "Yes. Visit the Shipyard gallery for small interactive demonstrations and links to working products. The demonstrations use invented data and are clearly labelled — they are not client case studies."
         },
         {
           "type": "paragraph",
@@ -453,12 +480,8 @@
       ],
       "links": [
         {
-          "label": "Drift",
-          "url": "https://driftforms.app/"
-        },
-        {
-          "label": "Sets",
-          "url": "https://good-ship.co.uk/sets/"
+          "label": "Visit the Shipyard gallery",
+          "url": "https://good-ship.co.uk/shipyard/gallery/"
         },
         {
           "label": "data strategy and architecture",
@@ -480,7 +503,11 @@
         },
         {
           "type": "paragraph",
-          "text": "Book a free 30-minute call. We'll talk through what's not working, explore whether Shipyard is the right fit, and outline what an engagement could look like. No pitch deck, no pressure."
+          "text": "Start by describing what's not working and what better could look like. You'll get a short brief you can keep, and when submissions are open you can ask for a personal review. No AI-generated proposal or price is sent without my approval."
+        },
+        {
+          "type": "paragraph",
+          "text": "Or book a conversation directly ."
         },
         {
           "type": "paragraph",
@@ -489,52 +516,44 @@
       ],
       "links": [
         {
-          "label": "book a call",
-          "url": "https://driftforms.app/book/introductory-call---the-good-ship-R9qI4k"
-        }
-      ]
-    },
-    {
-      "id": "explore-your-idea",
-      "heading": "Talk an idea through",
-      "blocks": [
-        {
-          "type": "paragraph",
-          "text": "Start with a half-formed idea or real-world frustration. A conversational guide listens, asks useful follow-up questions, and gradually produces an emerging brief without asking the visitor to complete a specification."
+          "label": "explore an idea",
+          "url": "https://good-ship.co.uk/shipyard/start/"
         },
         {
-          "type": "paragraph",
-          "text": "Visitors can correct notes, explore non-build options and copy a brief at any point. When enabled, AI-assisted questions are processed privately with bounded sessions; submissions and human review remain separate. No prototype or quote can be sent without human approval."
-        }
-      ],
-      "links": [
-        {
-          "label": "Explore an idea",
-          "url": "https://good-ship.co.uk/shipyard/start/"
+          "label": "book a conversation directly",
+          "url": "https://driftforms.app/book/introductory-call---the-good-ship-R9qI4k"
         }
       ]
     }
   ],
   "links": [
     {
-      "label": "Explore your idea",
+      "label": "explore your idea →",
       "url": "https://good-ship.co.uk/shipyard/start/"
     },
     {
-      "label": "Shipyard gallery",
+      "label": "see working examples",
       "url": "https://good-ship.co.uk/shipyard/gallery/"
     },
     {
-      "label": "Map my Patch",
-      "url": "https://www.mapmypatch.co.uk/"
+      "label": "try the demonstration →",
+      "url": "https://good-ship.co.uk/shipyard/gallery/try.html?example=volunteers"
     },
     {
-      "label": "Drift",
-      "url": "https://driftforms.app/"
+      "label": "try the demonstration →",
+      "url": "https://good-ship.co.uk/shipyard/gallery/try.html?example=grants"
     },
     {
-      "label": "Sets",
-      "url": "https://good-ship.co.uk/sets/"
+      "label": "try the demonstration →",
+      "url": "https://good-ship.co.uk/shipyard/gallery/try.html?example=referrals"
+    },
+    {
+      "label": "Browse the full gallery, including working products →",
+      "url": "https://good-ship.co.uk/shipyard/gallery/"
+    },
+    {
+      "label": "Visit the Shipyard gallery",
+      "url": "https://good-ship.co.uk/shipyard/gallery/"
     },
     {
       "label": "data strategy and architecture",
@@ -545,7 +564,11 @@
       "url": "https://good-ship.co.uk/ai-technology-strategy/"
     },
     {
-      "label": "book a call",
+      "label": "explore an idea",
+      "url": "https://good-ship.co.uk/shipyard/start/"
+    },
+    {
+      "label": "book a conversation directly",
       "url": "https://driftforms.app/book/introductory-call---the-good-ship-R9qI4k"
     }
   ],
