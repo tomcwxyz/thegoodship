@@ -2,10 +2,11 @@ import {renderPrototype} from './prototype-renderer.mjs';
 const get=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 const id=params.get('id'),ideaId=params.get('idea');
 const endpoint='/api/shipyard/admin/prototype';
-let current=null,reviewBusy=false;
+let current=null,reviewBusy=false,generationBusy=false;
 function status(message){get('status').textContent=message;}
 function show(data){
   current=data;
+  get('review-status').textContent='';
   renderPrototype(get('prototype'),get('caveats'),data.spec);
   get('artifact').hidden=false;
   get('digest').textContent='Version '+data.rendererVersion+' · SHA-256 '+data.digest;
@@ -18,10 +19,11 @@ function updateReview(){
   get('review-state').textContent=decision==='approved'?'Approved for this exact version. Nothing has been shared.':decision==='revoked'?'Approval revoked.':'Awaiting human review.';
   get('approve').hidden=decision==='approved';
   get('revoke').hidden=decision!=='approved';
-  get('approve').disabled=reviewBusy;get('revoke').disabled=reviewBusy;
+  get('approve').disabled=reviewBusy||generationBusy;get('revoke').disabled=reviewBusy||generationBusy;
+  get('generate-button').disabled=reviewBusy||generationBusy;
 }
 async function decide(decision){
-  if(!current||reviewBusy)return;
+  if(!current||reviewBusy||generationBusy)return;
   if(!window.confirm(decision==='approved'?'Have you tested this exact saved version and checked its sample data and limitations? Approval does not publish or send it.':'Revoke approval for this exact version?'))return;
   reviewBusy=true;updateReview();get('review-status').textContent='Saving review…';
   try{
@@ -61,7 +63,8 @@ if(id){
   loadHistory();
   get('generate').addEventListener('submit',async event=>{
     event.preventDefault();
-    get('generate-button').disabled=true;
+    if(reviewBusy||generationBusy)return;
+    generationBusy=true;updateReview();
     status('Generating a private demonstration…');
     try{
       const data=await call(endpoint,{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify({
@@ -70,6 +73,6 @@ if(id){
       show(data);
       await loadHistory();
     }catch(e){status(e.message);}
-    finally{get('generate-button').disabled=false;}
+    finally{generationBusy=false;updateReview();}
   });
 }
