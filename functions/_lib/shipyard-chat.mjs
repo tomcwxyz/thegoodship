@@ -99,3 +99,18 @@ export function safeModelAnswer(output,userMessage){
   };
 }
 export async function readChatJson(request,max=22000){return readSmallJSON(request,max);}
+
+
+// Enforce a short discovery journey even when a model keeps asking questions.
+// This offers review, never claims the idea is approved or a prototype exists.
+export function applyConceptTurnPolicy(answer,history){
+  const messages=history.filter(m=>m.role==='user');
+  const latest=messages.at(-1)?.content||'';
+  const asksToProceed=/\b(show me|show us|make (?:me|us) (?:a |the )?prototype|request (?:a |the )?prototype|get started|go ahead|let.s do it|leave it with you)\b/i.test(latest);
+  if(messages.length>=2 || asksToProceed){
+    return {...answer,ready:true,focus:'exploring',
+      reply:answer.ready && !answer.reply.includes('?') ? answer.reply :
+        'That gives us a starting point. You can request a prototype now, and we can work out the finer details after you have seen it.'};
+  }
+  return answer;
+}
