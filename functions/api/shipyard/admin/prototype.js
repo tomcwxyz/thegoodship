@@ -37,11 +37,12 @@ export async function onRequestPost({request,env}){
     await db.prepare('SELECT id FROM shipyard_prototypes LIMIT 1').first();
     await db.prepare('SELECT prototype_id FROM shipyard_prototype_review_events LIMIT 1').first();
     if(ideaId){
-      const row=await db.prepare('SELECT problem,people,current_approach,outcome,conversation_json FROM shipyard_ideas WHERE id=?').bind(ideaId).first();
+      // Link the artefact to the enquiry, but only send the explicitly reviewed
+      // fictional brief to the provider, not the raw transcript or contact data.
+      const row=await db.prepare('SELECT id FROM shipyard_ideas WHERE id=?').bind(ideaId).first();
       if(!row)return respond({ok:false,error:'Idea not found'},404);
-      const words=JSON.parse(row.conversation_json||'[]').filter(m=>m.role==='user').map(m=>m.content).join('\n');
-      idea=[row.problem,row.people,row.current_approach,row.outcome,words].filter(Boolean).join('\n');
     }
+    if(idea.length>7000)return respond({ok:false,error:'Fictional brief is too long'},400);
     if(idea.length<20)return respond({ok:false,error:'Describe a fictional idea first'},400);
     const now=Math.floor(Date.now()/1000),date=new Date(now*1000).toISOString().slice(0,10);
     const key='prototype-budget:'+date,expires=Math.floor(Date.parse(date+'T00:00:00Z')/1000)+86400;

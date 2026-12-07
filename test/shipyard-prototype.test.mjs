@@ -156,3 +156,15 @@ test('private release requires latest approval and expires or revokes; no enquir
   assert.equal((await redeemEndpoint({request:new Request('https://example.test/api/shipyard-preview',{method:'POST'}),env:{}})).status,404);
  }finally{db.close();}
 });
+
+import {rotaExample} from '../shipyard/admin/rota-example.mjs';
+import {buildDriftHandoff} from '../shipyard/admin/drift-handoff.mjs';
+test('standalone example has real coverage and a meaningful staffing gap; Drift handoff stays draft-only',()=>{
+ const spec=validatePrototype(rotaExample),plan=generateRota(spec.staff,spec.shifts);
+ assert.equal(Object.keys(plan).length,spec.shifts.length-1);
+ assert.equal(plan.fri3,undefined);
+ const brief=buildDriftHandoff(spec);
+ assert.match(brief,/unpublished form draft/);
+ assert.match(brief,/Do not publish/);
+ assert.match(brief,/Do not ask for staff names/);
+});

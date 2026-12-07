@@ -1,3 +1,5 @@
+import {suggestConcept,conceptText} from '../start/concept.mjs';
+import {buildDriftHandoff} from './drift-handoff.mjs';
 import {renderPrototype} from './prototype-renderer.mjs';
 const get=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 const id=params.get('id'),ideaId=params.get('idea');
@@ -50,6 +52,11 @@ async function loadHistory(){
     }
   }catch{/* The current artefact remains available if the list fails. */}
 }
+get('drift-brief').addEventListener('click',async()=>{
+  if(!current)return;
+  try{await navigator.clipboard.writeText(buildDriftHandoff(current.spec));get('drift-brief-status').textContent='Copied. Paste into your authorised Drift MCP assistant, create a draft and review it before publishing.';}
+  catch{get('drift-brief-status').textContent='Clipboard unavailable. Use the prototype title and assumptions to draft a form in Drift.';}
+});
 get('release-button').addEventListener('click',async()=>{
   if(!current||current.review?.decision!=='approved'||reviewBusy||generationBusy)return;
   const driftUrl=get('drift-url').value.trim();
@@ -73,7 +80,17 @@ if(id){
   get('generator').hidden=true;
   call(endpoint+'?id='+encodeURIComponent(id),{headers:{accept:'application/json'}}).then(data=>{show(data);return loadHistory();}).catch(e=>status(e.message));
 }else{
-  if(ideaId){get('idea').hidden=true;get('idea').required=false;get('linked').hidden=false;}
+  if(ideaId){
+    get('linked').hidden=false;
+    get('generate-button').disabled=true;
+    call('/api/shipyard/admin/ideas',{headers:{accept:'application/json'}}).then(data=>{
+      const row=data.ideas.find(x=>x.id===ideaId);
+      if(!row)throw Error('Enquiry not found in the current queue.');
+      const concept=suggestConcept(row.problem);
+      get('idea').value=concept?conceptText(concept):row.problem.slice(0,7000);
+      status('Review the fictional brief before generation.');
+    }).catch(e=>status(e.message+' Enter a fictional brief manually.')).finally(()=>{get('generate-button').disabled=false;});
+  }
   loadHistory();
   get('generate').addEventListener('submit',async event=>{
     event.preventDefault();

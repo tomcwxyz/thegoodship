@@ -1,3 +1,4 @@
+import {suggestConcept} from '../start/concept.mjs';
 import {createDemoApi} from './demo.js';
 const demoMode=new URLSearchParams(window.location.search).get('demo')==='1';
 const apiFetch=demoMode ? createDemoApi() : fetch;
@@ -126,6 +127,9 @@ function select(id) {
   text('idea-outcome',selected.outcome);
   text('idea-direction',selected.direction);
   text('idea-priority',selected.priority);
+  const concept=suggestConcept(selected.problem);
+  get('provisional-concept').hidden=!concept;
+  if(concept){text('concept-title',concept.title);text('concept-outcome',concept.outcome);text('concept-demo',concept.demo);text('concept-questions',concept.questions.join(' '));}
   text('idea-contact',[selected.contact_name,selected.contact_email].filter(Boolean).join(' · '));
   text('idea-organisation',selected.organisation);
   renderConversation(selected);
@@ -151,7 +155,7 @@ async function load(keepId) {
   ideas=data.ideas || [];
   busy=false;
   get('workspace').hidden=false;
-  get('notice').textContent=demoMode ? 'SIMULATION: all three enquiries and all approvals are fictional. Changes are never saved or sent.' : 'Signed in as '+data.admin+'. This is an internal queue — no deliveries are enabled.';
+  get('notice').textContent=demoMode ? 'SIMULATION: all three enquiries and all approvals are fictional. Changes are never saved or sent.' : 'Signed in as '+data.admin+'. This is an internal queue. Prototype release requires separate approval; nothing is emailed automatically.';
   select(keepId || ideas[0]?.id);
   renderList();
 }
