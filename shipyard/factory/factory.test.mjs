@@ -6,7 +6,7 @@ const plan={title:'Sample',concept:'A working browser tool',assumptions:['Fictio
 const source={files:[{path:'src/App.jsx',content:'export default function App(){return null}'}]};
 test('source boundary rejects traversal, package changes and missing app',()=>{
  for(const path of ['../package.json','src/../App.jsx','src/.hidden.js','src/node_modules/x.js','src/App.html']){
-  assert.throws(()=>validateSource({files:[{path,content:'abc'}]}));
+  assert.throws(()=>validateSource({files:[...source.files,{path,content:'abc'}]}));
  }
  assert.throws(()=>validateSource({files:[{path:'package.json',content:'{}'}]}));
  assert.throws(()=>validatePlan({...plan,scenarios:[{title:'Fake',steps:[{action:'expectText',text:'Hi'},{action:'expectText',text:'Hi'}]}]}));

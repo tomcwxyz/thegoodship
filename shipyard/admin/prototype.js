@@ -76,20 +76,27 @@ async function call(url,options){
   if(!response.ok||!data.ok)throw Error(data.error||'Prototype unavailable');
   return data;
 }
+get('factory-export').addEventListener('click',()=>{
+  const brief=get('idea').value.trim();
+  if(!get('fictional').checked||brief.length<20||brief.length>7000){get('factory-status').textContent='Review the brief and confirm fictional/non-identifying data before exporting.';return;}
+  const url=URL.createObjectURL(new Blob([brief],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='shipyard-reviewed-brief.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  get('factory-status').textContent='Reviewed brief downloaded. Run it in the dedicated factory; no build has started.';
+});
 if(id){
   get('generator').hidden=true;
   call(endpoint+'?id='+encodeURIComponent(id),{headers:{accept:'application/json'}}).then(data=>{show(data);return loadHistory();}).catch(e=>status(e.message));
 }else{
   if(ideaId){
     get('linked').hidden=false;
-    get('generate-button').disabled=true;
+    get('generate-button').disabled=true;get('factory-export').disabled=true;
     call('/api/shipyard/admin/ideas',{headers:{accept:'application/json'}}).then(data=>{
       const row=data.ideas.find(x=>x.id===ideaId);
       if(!row)throw Error('Enquiry not found in the current queue.');
       const concept=suggestConcept(row.problem);
       get('idea').value=concept?conceptText(concept):row.problem.slice(0,7000);
       status('Review the fictional brief before generation.');
-    }).catch(e=>status(e.message+' Enter a fictional brief manually.')).finally(()=>{get('generate-button').disabled=false;});
+    }).catch(e=>status(e.message+' Enter a fictional brief manually.')).finally(()=>{get('generate-button').disabled=false;get('factory-export').disabled=false;});
   }
   loadHistory();
   get('generate').addEventListener('submit',async event=>{

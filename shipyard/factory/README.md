@@ -21,7 +21,7 @@ The factory produces static HTML/JS/CSS, source JSON, two screenshots and report
 
 ## Integration steps
 
-1. Keep existing D1 intake, review and Drift handoff.
+1. Keep existing D1 intake, review and Drift handoff. The admin prototype workshop now exports the reviewed fictional brief as a text file for this CLI; no automated job is started. Legacy generation is a fallback behind a disclosure.
 2. Run the independent factory on synthetic briefs from different domains. Measure costs, attempts, quality and time; do not require custom source per enquiry.
 3. Add a dedicated worker and bounded authenticated job queue, idempotency, cancellation, per-job and daily monetary budgets, persistent evidence and a versioned artefact store. Keep model credentials outside sandbox.
 4. Serve generated assets from an isolated per-preview origin or sandboxed opaque-origin iframe; enforce no credentials/no external requests; bind approval to exact artefact hashes and expiring recipient links. Never mix generated JS with the main application's origin.

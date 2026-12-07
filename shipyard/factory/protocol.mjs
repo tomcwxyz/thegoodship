@@ -25,7 +25,7 @@ export function validateSource(raw){
  const files=[],seen=new Set();let size=0;
  for(const f of raw.files){
   const path=f.path;
-  if(typeof path!=='string'||!/^src\/[A-Za-z][A-Za-z0-9_-]*(?:\/[A-Za-z][A-Za-z0-9_-]*){0,3}\.(?:jsx|js|css)$/.test(path)||seen.has(path))throw Error('Invalid source path');
+  if(typeof path!=='string'||!/^src\/[A-Za-z][A-Za-z0-9_-]*(?:\/[A-Za-z][A-Za-z0-9_-]*){0,3}\.(?:jsx|js|css)$/.test(path)||path.split('/').includes('node_modules')||seen.has(path))throw Error('Invalid source path');
   if(typeof f.content!=='string'||!f.content.trim()||f.content.length>60000)throw Error('Invalid source content');
   seen.add(path);size+=Buffer.byteLength(f.content);files.push({path,content:f.content});
  }
