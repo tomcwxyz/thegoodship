@@ -34,7 +34,7 @@ get('factory-queue').addEventListener('click',async()=>{
  if(!get('fictional').checked||brief.length<20||brief.length>7000){get('factory-status').textContent='Review and confirm the fictional brief first.';return;}
  if(!requestId||lastBrief!==brief){requestId=crypto.randomUUID();lastBrief=brief;}
  busy=true;get('factory-queue').disabled=true;
- try{const data=await call({action:'enqueue',id:requestId,ideaId:ideaId||null,brief,confirmed:true});get('factory-status').textContent='Build recorded: '+data.state+'. No application has been released.';await refresh();}
+ try{const data=await call({action:'enqueue',id:requestId,ideaId:ideaId||null,brief,confirmed:true});get('factory-status').textContent='Build recorded: '+data.state+'. No application has been released.';requestId=null;lastBrief='';await refresh();}
  catch(e){get('factory-status').textContent=e.message;}
  finally{busy=false;get('factory-queue').disabled=false;}
 });

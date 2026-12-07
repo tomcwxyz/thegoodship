@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFile} from 'node:fs/promises';
-import {enqueue,claim,progress,finish,cancel,listJobs,workerAuthorised} from '../../functions/_lib/shipyard-factory-queue.mjs';
+import {enqueue,claim,progress,finish,cancel,listJobs,workerAuthorised,acknowledgeCancellation} from '../../functions/_lib/shipyard-factory-queue.mjs';
 import {onRequestPost} from '../../functions/api/shipyard-factory-worker.js';
 const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 test('D1 queue is idempotent, leased, capped, cancellable and fail closed',async()=>{
@@ -20,6 +20,9 @@ test('D1 queue is idempotent, leased, capped, cancellable and fail closed',async
   assert.equal(await progress(d1,{id:first.id,token:first.token,phase:'coding',attempt:1,now:111}),true);
   assert.equal(await cancel(d1,first.id,112),true);
   assert.equal(await finish(d1,{id:first.id,token:first.token,evidence:{ok:false,checks:[],usage:[]},now:113}),false);
+  assert.equal(await claim(d1,{limit:2,now:113}),null);
+  assert.equal(await acknowledgeCancellation(d1,{id:first.id,token:'a'.repeat(43),now:113}),false);
+  assert.equal(await acknowledgeCancellation(d1,{id:first.id,token:first.token,now:113}),true);
   const second=await claim(d1,{limit:2,now:113});assert.equal(second.id,id(2));
   const h='a'.repeat(64),evidence={ok:true,title:'Sample',checks:[{name:'Functional',ok:true}],usage:[],sourceHash:h,hashes:Object.fromEntries(['index.html','app.js','app.css','desktop.png','mobile.png'].map(k=>[k,h]))};
   assert.equal(await finish(d1,{id:second.id,token:second.token,evidence,now:114}),true);

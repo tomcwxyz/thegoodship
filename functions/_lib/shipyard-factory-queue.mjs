@@ -28,18 +28,26 @@ export async function claim(db,{limit=2,now=nowSeconds()}={}){
  // Atomic claim: one running job per pilot, and a daily cap counts starts
  // including failures/cancellations. No automatic retry of expired leases.
  const row=await db.prepare(
- "UPDATE shipyard_factory_jobs SET state='running',phase='claimed',started_at=?,lease_token_hash=?,lease_until=? WHERE id=(SELECT id FROM shipyard_factory_jobs WHERE state='queued' ORDER BY created_at,id LIMIT 1) AND state='queued' AND NOT EXISTS(SELECT 1 FROM shipyard_factory_jobs WHERE state='running') AND (SELECT COUNT(*) FROM shipyard_factory_jobs WHERE started_at>=?)<? RETURNING id,brief,lease_until"
- ).bind(now,hash,now+LEASE_SECONDS,day,dailyLimit(limit)).first();
+ "UPDATE shipyard_factory_jobs SET state='running',phase='claimed',started_at=?,lease_token_hash=?,lease_until=? WHERE id=(SELECT id FROM shipyard_factory_jobs WHERE state='queued' ORDER BY created_at,id LIMIT 1) AND state='queued' AND NOT EXISTS(SELECT 1 FROM shipyard_factory_jobs WHERE state='running' OR (state='cancelled' AND lease_until>?)) AND (SELECT COUNT(*) FROM shipyard_factory_jobs WHERE started_at>=?)<? RETURNING id,brief,lease_until"
+ ).bind(now,hash,now+LEASE_SECONDS,now,day,dailyLimit(limit)).first();
  return row?{id:row.id,brief:row.brief,leaseUntil:row.lease_until,token}:null;
 }
 export async function cancel(db,id,now=nowSeconds()){
- const r=await db.prepare("UPDATE shipyard_factory_jobs SET state='cancelled',phase='cancelled',finished_at=?,lease_token_hash=NULL WHERE id=? AND state IN ('queued','running')").bind(now,id).run();
+ const r=await db.prepare("UPDATE shipyard_factory_jobs SET state='cancelled',phase='cancelled',finished_at=? WHERE id=? AND state IN ('queued','running')").bind(now,id).run();
  return r.meta?.changes===1;
 }
 const phases=new Set(['planning','coding','testing','repair_needed','awaiting_human_review','failed']);
 export async function progress(db,{id,token,phase,attempt=0,now=nowSeconds()}){
  if(!isId(id)||typeof token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(token)||!phases.has(phase)||!Number.isInteger(attempt)||attempt<0||attempt>3)return false;
  const r=await db.prepare("UPDATE shipyard_factory_jobs SET phase=?,attempt=MAX(attempt,?) WHERE id=? AND state='running' AND lease_token_hash=? AND lease_until>?").bind(phase,attempt,id,await digestToken(token),now).run();
+ return r.meta?.changes===1;
+}
+// A cancelled running job holds its slot until the worker acknowledges it
+// or the original lease expires. This prevents another build starting while
+// the cancelled model call/container is still running.
+export async function acknowledgeCancellation(db,{id,token,now=nowSeconds()}){
+ if(!isId(id)||typeof token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(token))return false;
+ const r=await db.prepare("UPDATE shipyard_factory_jobs SET lease_until=?,lease_token_hash=NULL WHERE id=? AND state='cancelled' AND lease_token_hash=?").bind(now,id,await digestToken(token)).run();
  return r.meta?.changes===1;
 }
 export function cleanEvidence(raw){

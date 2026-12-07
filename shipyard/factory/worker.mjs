@@ -24,6 +24,7 @@ export async function processNext({client,model,sandbox,root,persist=persistBuil
   // Do not retry a lost lease or claim. A cancelled job may leave private
   // local artefacts but can never be marked ready through this worker.
   await client({action:'finish',id,token,evidence:{ok:false,checks:[{name:'Worker',ok:false,detail:'Build interrupted; inspect the dedicated worker locally.'}],usage}}).catch(()=>{});
+  await client({action:'ack_cancel',id,token}).catch(()=>{});
   return {id,ok:false};
  }
 }
