@@ -1,6 +1,8 @@
+import {renderRota} from './rota.mjs';
 // All model-controlled strings go through textContent/value, never HTML.
 // This renderer has no network, persistent storage or arbitrary action support.
 export function renderPrototype(root,caveats,spec){
+  if(spec.kind==='rota')return renderRota(root,caveats,spec);
   const d=root.ownerDocument;
   const node=(tag,value)=>{const e=d.createElement(tag);if(value!==undefined)e.textContent=String(value);return e;};
   const records=spec.records.map(r=>({status:r.status,values:{...r.values}}));

@@ -1,11 +1,11 @@
-import {validatePrototype,artefactDigest,RENDERER_VERSION} from './shipyard-prototype.mjs';
+import {validatePrototype,artefactDigest,rendererVersion} from './shipyard-prototype.mjs';
 
 export function isPrototypeId(id){
   return typeof id==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id);
 }
 export async function verifiedSpec(row){
   const spec=validatePrototype(JSON.parse(row.spec_json));
-  if(row.renderer_version!==RENDERER_VERSION||await artefactDigest(spec)!==row.digest)throw Error('Prototype integrity check failed');
+  if(row.renderer_version!==rendererVersion(spec)||await artefactDigest(spec)!==row.digest)throw Error('Prototype integrity check failed');
   return spec;
 }
 export async function getDecision(db,id){

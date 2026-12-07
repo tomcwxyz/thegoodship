@@ -1,5 +1,5 @@
 import {respond,authorisedAdmin,sameOriginJson,readSmallJSON} from '../../../_lib/shipyard.mjs';
-import {validatePrototype,buildPrototypePrompt,artefactDigest,RENDERER_VERSION} from '../../../_lib/shipyard-prototype.mjs';
+import {validatePrototype,buildPrototypePrompt,artefactDigest,rendererVersion,wantsRota} from '../../../_lib/shipyard-prototype.mjs';
 import {isPrototypeId,verifiedSpec,getDecision,listPrototypes} from '../../../_lib/shipyard-prototype-review.mjs';
 
 export async function onRequestGet({request,env}){
@@ -56,17 +56,18 @@ export async function onRequestPost({request,env}){
   try{
     const r=await fetch('https://api.openai.com/v1/chat/completions',{
       method:'POST',headers:{authorization:'Bearer '+env.SHIPYARD_CHAT_API_KEY,'content-type':'application/json'},
-      body:JSON.stringify({model,messages:buildPrototypePrompt(idea),response_format:{type:'json_object'},max_tokens:2200,temperature:0.4}),
+      body:JSON.stringify({model,messages:buildPrototypePrompt(idea),response_format:{type:'json_object'},max_tokens:4000,temperature:0.4}),
       signal:AbortSignal.timeout(30000)
     });
     if(!r.ok)throw Error('Provider failed');
     const data=await r.json();
     spec=validatePrototype(JSON.parse(data.choices[0].message.content));
+    if(wantsRota(idea)&&spec.kind!=='rota')throw Error('Rota capability required');
   }catch{return respond({ok:false,error:'Could not generate a valid demonstration. No prototype saved.'},502);}
   try{
     const id=crypto.randomUUID(),digest=await artefactDigest(spec),at=new Date().toISOString();
     await db.prepare('INSERT INTO shipyard_prototypes (id,idea_id,created_at,created_by,spec_json,digest,model,renderer_version) VALUES (?,?,?,?,?,?,?,?)')
-      .bind(id,ideaId,at,admin,JSON.stringify(spec),digest,model,RENDERER_VERSION).run();
-    return respond({ok:true,id,ideaId,digest,spec,rendererVersion:RENDERER_VERSION,review:{revision:0,decision:'pending'}},201);
+      .bind(id,ideaId,at,admin,JSON.stringify(spec),digest,model,rendererVersion(spec)).run();
+    return respond({ok:true,id,ideaId,digest,spec,rendererVersion:rendererVersion(spec),review:{revision:0,decision:'pending'}},201);
   }catch{return respond({ok:false,error:'Could not save the prototype'},503);}
 }

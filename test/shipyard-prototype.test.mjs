@@ -102,3 +102,29 @@ test('real SQLite migration supports independent version-bound approval, history
     assert.equal((await listPrototypes(d1)).length,1);
   }finally{db.close();}
 });
+
+import {generateRota,canAssign} from '../shipyard/admin/rota.mjs';
+import {rendererVersion,wantsRota} from '../functions/_lib/shipyard-prototype.mjs';
+const rotaSample={kind:'rota',title:'Weekly rota',description:'Fictional staff',skills:['First aid','Reception'],
+staff:[{id:'a',name:'Sample A',skills:['First aid','Reception'],availability:['0-am']},{id:'b',name:'Sample B',skills:['Reception'],availability:['0-am']}],
+shifts:[{id:'s1',slot:'0-am',label:'Reception',requires:['Reception']},{id:'s2',slot:'0-am',label:'First aider',requires:['First aid']},{id:'s3',slot:'1-pm',label:'Reception',requires:['Reception']}],
+assumptions:['Fictional staff'],limitations:['No working hours checks']};
+test('rota enquiry selects functional scheduling and retains explicit assumptions',async()=>{
+  assert.equal(wantsRota('We really struggle to create a staff rota, which assigns people based on their availability and skills.'),true);
+  const spec=validatePrototype(rotaSample);
+  assert.equal(rendererVersion(spec),'rota-v1');
+  assert.equal(rendererVersion(validatePrototype(sample)),'records-v1');
+  assert.match(await artefactDigest(spec),/^[0-9a-f]{64}$/);
+  assert.throws(()=>validatePrototype({...rotaSample,shifts:[{...rotaSample.shifts[0],slot:'8-am'}]}));
+  assert.throws(()=>validatePrototype({...rotaSample,staff:[{...rotaSample.staff[0],skills:['Unknown']}]}));
+  const plan=generateRota(spec.staff,spec.shifts);
+  assert.equal(plan.s1,'b');assert.equal(plan.s2,'a');assert.equal(plan.s3,undefined);
+  assert.equal(canAssign(spec.staff,spec.shifts,plan,'s1','a'),false);
+  assert.equal(canAssign(spec.staff,spec.shifts,plan,'s2','b'),false);
+  assert.equal(canAssign(spec.staff,spec.shifts,plan,'s3','a'),false);
+  const root=document.createElement('div'),caveats=document.createElement('div');
+  const state=renderPrototype(root,caveats,spec);
+  root.children.find(e=>e.tag==='button').listeners.click();
+  assert.equal(state.assignments.s2,'a');
+  assert.match(root.children[4].textContent,/2 of 3 shifts filled/);
+});
