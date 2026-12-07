@@ -1,0 +1,24 @@
+name: Shipyard factory
+on:
+  pull_request:
+    paths:
+      - 'shipyard/factory/**'
+      - '.github/workflows/shipyard-factory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test orchestration and source contracts
+        run: node --test shipyard/factory/factory.test.mjs shipyard/factory/queue.test.mjs shipyard/factory/worker.test.mjs shipyard/factory/review.test.mjs
+      - name: Build trusted browser runner
+        run: docker build -t shipyard-factory:pilot shipyard/factory
+      - name: Run synthetic multi-domain sandbox fixtures
+        run: node --test shipyard/factory/sandbox.test.mjs

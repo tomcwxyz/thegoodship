@@ -26,6 +26,7 @@
   <header class="wrap"><h1>Shipyard — private review</h1><p>A place to judge ideas before anything is built or shared. Your assessment matters more than whatever an agent might suggest.</p></header>
   <main class="wrap">
     <div class="warning"><strong>Private, manual workflow.</strong> Nothing on this screen sends email, releases a prototype or publishes a gallery item. Your prototype and price approvals are recorded separately and invalidated whenever you revise the draft. A later release workflow will need another explicit sign-off.</div>
+    <p><a href="./prototype.html">Open the prototype workshop ↗</a> · Fictional pilot ideas only.</p>
     <p id="notice" role="status" aria-live="polite">Checking access…</p>
     <div class="grid" id="workspace" hidden>
       <aside class="list" aria-label="Incoming ideas">
@@ -57,6 +58,8 @@
         </div>
         <div class="draft">
           <h2>Review and assessment</h2>
+          <div id="provisional-concept" hidden><h3>Possible prototype — not confirmed</h3><p><strong id="concept-title"></strong></p><p id="concept-outcome"></p><p id="concept-demo"></p><details><summary>Explore later</summary><p id="concept-questions"></p></details></div><div id="generated-prototypes" hidden><h3>Generated prototypes</h3><p>Start with a fictional, reviewable demonstration. No price is required at this stage.</p><p><a id="generate-prototype">Open prototype workshop ↗</a></p><div id="generated-versions" aria-live="polite"></div></div>
+          <h3>Manual prototype and quotation record</h3>
           <div class="field"><label for="state">Enquiry state</label><select id="state"><option value="new">New</option><option value="reviewing">Reviewing</option><option value="needs_detail">Needs more information</option><option value="declined">Not proceeding</option><option value="internally_approved">Approved internally (NOT SENT)</option></select></div>
           <button class="secondary" id="save-state">Update state</button>
           <div class="field"><label for="prototypeUrl">Private prototype preview (HTTPS)</label><input id="prototypeUrl" type="url" placeholder="https://preview.example.com/"><small>Only add a URL after checking that the link and demonstration data are safe to share later.</small></div>
@@ -71,7 +74,7 @@
           <p class="muted">Saving a changed draft invalidates both previous approvals. Approve each new version separately.</p>
           <button id="save-review">Save draft</button>
           <div class="review-check" id="review-check" aria-live="polite">
-            <p id="prototype-check"></p><p id="quote-check"></p><p>Delivery: unavailable until a separate approved sending workflow is built.</p>
+            <p id="prototype-check"></p><p id="quote-check"></p><p>Delivery: unavailable. Generated prototype approvals are recorded in the workshop, independently of the manual URL and quotation record.</p>
           </div>
           <div class="row"><button class="secondary" id="approve-prototype">Approve prototype</button><button class="secondary" id="approve-quote">Approve quote</button><button id="internal-ready">Mark internally approved</button></div>
           <p id="review-message" role="status" aria-live="polite"></p>
