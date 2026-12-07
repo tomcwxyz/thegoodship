@@ -28,3 +28,7 @@ The factory produces static HTML/JS/CSS, source JSON, two screenshots and report
 5. Connect approved follow-up to Drift and pricing. No automatic publication or sending.
 
 Cloudflare D1 is unchanged by this phase. The old declarative engine is a fallback, not the intended general-purpose builder. No new production feature flags or automatic processing.
+
+## Private queue (optional pilot)
+
+Apply `shipyard/migrations/0004_factory_jobs.sql` to the existing D1 database when ready. Set SHIPYARD_FACTORY_ENABLED=true and a separate randomly generated 32+ character SHIPYARD_FACTORY_WORKER_SECRET on Pages and on the dedicated worker. Set SHIPYARD_FACTORY_DAILY_JOBS=2 (default, max 10). Set SHIPYARD_FACTORY_ORIGIN to the trusted HTTPS origin and the existing factory model settings on the worker. Run `node shipyard/factory/worker.mjs` on that dedicated machine for one job; use an external service timer if desired. The workshop queues an explicitly reviewed fictional brief, shows job status and test evidence and can cancel. One running job at a time, 20-minute non-renewing lease, no automatic retries, maximum four model calls per job. These are usage caps, NOT a monetary guarantee; configure provider-side spend limits. Cancelled work cannot become ready but an in-flight call may cost money. Generated files remain on the worker (not Pages); no automatic preview or delivery yet. Keep the worker endpoint separate from customer paths and rate-limit it. Existing database is not modified by this commit.

@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: '22'
       - name: Test orchestration and source contracts
-        run: node --test shipyard/factory/factory.test.mjs
+        run: node --test shipyard/factory/factory.test.mjs shipyard/factory/queue.test.mjs
       - name: Build trusted browser runner
         run: docker build -t shipyard-factory:pilot shipyard/factory
       - name: Run synthetic multi-domain sandbox fixtures

@@ -6,26 +6,26 @@ export async function runFactory({brief,model,sandbox,maxAttempts=3,onEvent=()=>
  if(typeof brief!=='string'||brief.trim().length<20||brief.length>7000)throw Error('Provide a reviewed fictional brief of 20–7000 characters');
  if(!Number.isInteger(maxAttempts)||maxAttempts<1||maxAttempts>3)throw Error('Attempt limit must be 1–3');
  const events=[],usage=[];
- const emit=(phase,extra={})=>{const e={phase,...extra};events.push(e);onEvent(e);};
+ const emit=async(phase,extra={})=>{const e={phase,...extra};events.push(e);await onEvent(e);};
  const ask=async(system,input,phase)=>{
   const r=await model({system,input:JSON.stringify(input),phase});
   if(r.usage)usage.push({phase,...r.usage});
   return r.output;
  };
- emit('planning');
+ await emit('planning');
  const plan=validatePlan(await ask(PLAN,{brief},'planning'));
  let source=null,checks=[];
  for(let attempt=1;attempt<=maxAttempts;attempt++){
-  emit('coding',{attempt});
+  await emit('coding',{attempt});
   try{source=validateSource(await ask(CODE,{brief,plan,previousSource:source,previousChecks:checks},'coding'));}
-  catch(e){checks=[{name:'Source contract',ok:false,detail:String(e.message).slice(0,1000)}];emit('repair_needed',{attempt});continue;}
-  emit('testing',{attempt});
+  catch(e){checks=[{name:'Source contract',ok:false,detail:String(e.message).slice(0,1000)}];await emit('repair_needed',{attempt});continue;}
+  await emit('testing',{attempt});
   let report;
   try{report=validateReport(await sandbox({source,plan}));}
   catch(e){report={ok:false,checks:[{name:'Isolated build',ok:false,detail:String(e.message).slice(0,1000)}]};}
   checks=report.checks;
-  if(report.ok){emit('awaiting_human_review',{attempt});return {ok:true,plan,source,checks,artifacts:report.artifacts,events,usage};}
-  emit('repair_needed',{attempt});
+  if(report.ok){await emit('awaiting_human_review',{attempt});return {ok:true,plan,source,checks,artifacts:report.artifacts,events,usage};}
+  await emit('repair_needed',{attempt});
  }
- emit('failed');return {ok:false,plan,source,checks,events,usage};
+ await emit('failed');return {ok:false,plan,source,checks,events,usage};
 }
