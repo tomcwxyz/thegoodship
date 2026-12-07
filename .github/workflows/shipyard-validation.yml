@@ -56,6 +56,11 @@ jobs:
           node --check shipyard/admin/demo.js
           node --check shipyard/admin/prototype.js
           node --check shipyard/admin/prototype-renderer.mjs
+          node --check shipyard/admin/rota.mjs
+          node --check functions/_lib/shipyard-release.mjs
+          node --check functions/api/shipyard/admin/release.js
+          node --check functions/api/shipyard-preview.js
+          node --check shipyard/try/try.js
           node --check functions/api/shipyard/admin/prototype.js
           node --check functions/api/shipyard/admin/prototype-review.js
           node --check functions/_lib/shipyard-prototype-review.mjs

@@ -128,3 +128,31 @@ test('rota enquiry selects functional scheduling and retains explicit assumption
   assert.equal(state.assignments.s2,'a');
   assert.match(root.children[4].textContent,/2 of 3 shifts filled/);
 });
+
+import {issueRelease,redeemRelease,driftLink} from '../functions/_lib/shipyard-release.mjs';
+import {onRequestPost as redeemEndpoint} from '../functions/api/shipyard-preview.js';
+test('private release requires latest approval and expires or revokes; no enquiry data is returned',async()=>{
+ const db=new DatabaseSync(':memory:');
+ try{
+  db.exec(await readFile(new URL('../shipyard/schema.sql',import.meta.url),'utf8'));
+  db.exec(await readFile(new URL('../shipyard/migrations/0003_private_releases.sql',import.meta.url),'utf8'));
+  const d1={prepare(sql){return {bind(...p){return {async first(){return db.prepare(sql).get(...p)||null;},async run(){return {meta:{changes:Number(db.prepare(sql).run(...p).changes)}};}};}};}};
+  const spec=validatePrototype(rotaSample),digest=await artefactDigest(spec),id='11111111-1111-4111-8111-111111111111',admin='owner@example.test',at='2026-12-04T12:00:00Z';
+  db.prepare('INSERT INTO shipyard_prototypes(id,idea_id,created_at,created_by,spec_json,digest,model,renderer_version) VALUES (?,NULL,?,?,?,?,?,?)').run(id,at,admin,JSON.stringify(spec),digest,'test','rota-v1');
+  const issue=()=>issueRelease(d1,{id,digest,revision:1,admin,now:100,driftUrl:'https://driftforms.app/example'});
+  assert.equal(await issue(),null);
+  assert.equal((await recordDecision(d1,{id,digest,expectedRevision:0,decision:'approved',reviewer:admin,at})).status,200);
+  const first=await issue(),second=await issue();
+  assert.ok(first.token&&second.token&&first.token!==second.token);
+  assert.equal(await redeemRelease(d1,first.token,101),null);
+  const result=await redeemRelease(d1,second.token,101);
+  assert.deepEqual(Object.keys(result).sort(),['driftUrl','expires','spec']);
+  assert.equal(result.spec.kind,'rota');
+  assert.equal(await redeemRelease(d1,second.token,second.expires),null);
+  assert.notEqual(db.prepare('SELECT token_hash FROM shipyard_prototype_releases').get().token_hash,second.token);
+  assert.equal((await recordDecision(d1,{id,digest,expectedRevision:1,decision:'revoked',reviewer:admin,at})).status,200);
+  assert.equal(await redeemRelease(d1,second.token,101),null);
+  assert.throws(()=>driftLink('https://driftforms.app.evil.example/'));
+  assert.equal((await redeemEndpoint({request:new Request('https://example.test/api/shipyard-preview',{method:'POST'}),env:{}})).status,404);
+ }finally{db.close();}
+});

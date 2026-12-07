@@ -17,6 +17,9 @@ function show(data){
 function updateReview(){
   const decision=current?.review?.decision||'pending';
   get('review-state').textContent=decision==='approved'?'Approved for this exact version. Nothing has been shared.':decision==='revoked'?'Approval revoked.':'Awaiting human review.';
+  get('release').hidden=decision!=='approved';
+  get('release-button').disabled=reviewBusy||generationBusy;
+  if(decision!=='approved'){get('release-url').value='';get('release-label').hidden=true;}
   get('approve').hidden=decision==='approved';
   get('revoke').hidden=decision!=='approved';
   get('approve').disabled=reviewBusy||generationBusy;get('revoke').disabled=reviewBusy||generationBusy;
@@ -47,6 +50,17 @@ async function loadHistory(){
     }
   }catch{/* The current artefact remains available if the list fails. */}
 }
+get('release-button').addEventListener('click',async()=>{
+  if(!current||current.review?.decision!=='approved'||reviewBusy||generationBusy)return;
+  const driftUrl=get('drift-url').value.trim();
+  if(!window.confirm('Release this exact approved fictional demo as a private link?'+(driftUrl?' Confirm the Drift link is published and intended for the recipient.':'')))return;
+  reviewBusy=true;updateReview();get('release-status').textContent='Creating link…';
+  try{
+    const data=await call('/api/shipyard/admin/release',{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify({id:current.id,digest:current.digest,revision:current.review.revision,driftUrl,confirmed:true})});
+    get('release-url').value=data.url;get('release-label').hidden=false;get('release-status').textContent='Private link created. Expires '+new Date(data.expires*1000).toLocaleString('en-GB')+'. Nothing has been emailed.';
+  }catch(e){get('release-status').textContent=e.message;}
+  finally{reviewBusy=false;updateReview();}
+});
 get('approve').addEventListener('click',()=>decide('approved'));
 get('revoke').addEventListener('click',()=>decide('revoked'));
 async function call(url,options){
