@@ -1,0 +1,29 @@
+{
+  "name": "shipyard-factory-smoke",
+  "main": "cloud-worker.mjs",
+  "compatibility_date": "2026-12-13",
+  "workers_dev": true,
+  "preview_urls": false,
+  "containers": [
+    {
+      "class_name": "SmokeContainer",
+      "image": "./Dockerfile.cloudflare",
+      "instance_type": "standard-3",
+      "max_instances": 1
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SMOKE_CONTAINER",
+        "class_name": "SmokeContainer"
+      }
+    ]
+  },
+  "exports": {
+    "SmokeContainer": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  }
+}
