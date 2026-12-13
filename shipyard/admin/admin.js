@@ -1,3 +1,4 @@
+import {suggestConcept} from '../start/concept.mjs';
 import {createDemoApi} from './demo.js';
 const demoMode=new URLSearchParams(window.location.search).get('demo')==='1';
 const apiFetch=demoMode ? createDemoApi() : fetch;
@@ -92,6 +93,27 @@ function renderList() {
     list.append(button);
   }
 }
+async function renderGeneratedVersions(ideaId){
+  const list=get('generated-versions');
+  list.replaceChildren();
+  const message=document.createElement('p');message.textContent='Checking saved demonstrations…';list.append(message);
+  try{
+    const response=await apiFetch('/api/shipyard/admin/prototype?idea='+encodeURIComponent(ideaId),{headers:{accept:'application/json'}});
+    const data=await response.json();
+    if(!response.ok||!data.ok)throw Error(data.error||'Unable to load versions');
+    if(selected?.id!==ideaId)return;
+    list.replaceChildren();
+    if(!data.prototypes.length){message.textContent='No generated versions yet.';list.append(message);}
+    for(const version of data.prototypes){
+      const p=document.createElement('p'),a=document.createElement('a'),meta=document.createElement('small');
+      a.href='./prototype.html?id='+encodeURIComponent(version.id);a.textContent=version.title;
+      meta.textContent=' · '+version.decision+' · '+new Date(version.createdAt).toLocaleString('en-GB');
+      p.append(a,meta);list.append(p);
+    }
+  }catch{
+    if(selected?.id===ideaId){message.textContent='Prototype workshop unavailable. Check the database migration.';list.replaceChildren(message);}
+  }
+}
 function select(id) {
   selected=ideas.find(idea=>idea.id===id) || null;
   get('detail').hidden=!selected;
@@ -105,9 +127,15 @@ function select(id) {
   text('idea-outcome',selected.outcome);
   text('idea-direction',selected.direction);
   text('idea-priority',selected.priority);
+  const concept=suggestConcept(selected.problem);
+  get('provisional-concept').hidden=!concept;
+  if(concept){text('concept-title',concept.title);text('concept-outcome',concept.outcome);text('concept-demo',concept.demo);text('concept-questions',concept.questions.join(' '));}
   text('idea-contact',[selected.contact_name,selected.contact_email].filter(Boolean).join(' · '));
   text('idea-organisation',selected.organisation);
   renderConversation(selected);
+  const generate=get('generate-prototype');
+  get('generated-prototypes').hidden=demoMode;
+  if(!demoMode){generate.href='./prototype.html?idea='+encodeURIComponent(selected.id);renderGeneratedVersions(selected.id);}
   get('state').value=selected.state;
   const preview=get('open-preview');
   preview.hidden=!selected.prototype_url;
@@ -127,7 +155,7 @@ async function load(keepId) {
   ideas=data.ideas || [];
   busy=false;
   get('workspace').hidden=false;
-  get('notice').textContent=demoMode ? 'SIMULATION: all three enquiries and all approvals are fictional. Changes are never saved or sent.' : 'Signed in as '+data.admin+'. This is an internal queue — no deliveries are enabled.';
+  get('notice').textContent=demoMode ? 'SIMULATION: all three enquiries and all approvals are fictional. Changes are never saved or sent.' : 'Signed in as '+data.admin+'. This is an internal queue. Prototype release requires separate approval; nothing is emailed automatically.';
   select(keepId || ideas[0]?.id);
   renderList();
 }

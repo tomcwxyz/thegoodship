@@ -208,3 +208,13 @@ test('a clear opening can progress without a second message, even if notes are n
   const ready={ready:true,reply:'We could explore an offline tablet check-in. You can request a prototype.',patch:{}};
   assert.deepEqual(applyConceptTurnPolicy(ready,history),ready);
 });
+
+test('clear rota concept is offered immediately without claiming inferred notes as facts',()=>{
+ const idea='We really struggle to create a staff rota, which assigns people based on their availability and skills. It takes us forever';
+ const notes=blankNotes(),history=[{role:'user',content:idea}],reply=previewReply(idea,notes,[]);
+ assert.equal(reply.ready,true);
+ assert.match(reply.reply,/staff rota planner/i);
+ assert.equal(reply.patch.outcome,undefined);
+ assert.match(briefFromConversation(notes,history),/Provisional suggestion \(not confirmed\)/);
+ assert.equal(submissionFields(notes,history).emergingNotes.outcome,'');
+});

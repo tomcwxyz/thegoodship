@@ -1,3 +1,4 @@
+import {suggestConcept,conceptText} from './concept.mjs';
 // Shipyard conversational discovery: pure, browser-safe state and demo helpers.
 // Live AI replies come from /api/shipyard/conversation; this file never calls an AI service.
 export const FIELDS = Object.freeze([
@@ -37,6 +38,8 @@ export function briefFromConversation(notes,history=[]){
   }
   const visitorWords=history.filter(m=>m.role==='user').map(m=>cleanText(m.content,1500));
   if(visitorWords.length)lines.push('Your original words',...visitorWords,'');
+  const concept=suggestConcept(visitorWords.join(' '));
+  if(concept)lines.push('Provisional suggestion (not confirmed)',conceptText(concept),'');
   lines.push('Possible routes to consider',
     '• Improve the current way of working, rather than building anything new.',
     '• Explore an existing or open-source tool.',
@@ -69,6 +72,8 @@ export function previewReply(message,notes,asked=[]){
     // a possibly different field in an offline demo.
   }
   const next=updateNotes(notes,patch);
+  const concept=asked.length===0?suggestConcept(text):null;
+  if(concept)return {reply:'A useful starting point could be a '+concept.title.toLowerCase()+'. '+concept.demo+' You can request a prototype now and explore details later.',patch,focus:'review',ready:true,preview:true};
   for(const [key] of FIELDS){
     if(!cleanText(next[key]?.value)){focus=key;break;}
   }

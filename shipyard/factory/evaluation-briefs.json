@@ -1,0 +1,27 @@
+[
+  {
+    "id": "rota",
+    "brief": "Our fictional community centre spends hours making a weekly staff rota. Assign staff by their availability and qualifications, flag unfilled shifts and prevent double bookings. We want to adjust availability and try again.",
+    "review": "Verify that changing availability changes the generated schedule, not just the display; check conflicts."
+  },
+  {
+    "id": "venue",
+    "brief": "A fictional village hall has three rooms with different capacity and accessibility. Let organisers find a suitable room, choose a time, add a reservation, and prevent overlapping bookings.",
+    "review": "Test incompatible room requirements and double-booking."
+  },
+  {
+    "id": "survey",
+    "brief": "A fictional charity wants to understand feedback from a survey. Load example survey responses, compare groups, filter results and display counts and averages with clear denominators.",
+    "review": "Check calculations manually and change filters; verify denominators."
+  },
+  {
+    "id": "assets",
+    "brief": "A fictional neighbourhood network wants to explore community assets. Show a schematic local map of invented places, with filters for activity and accessibility and selectable details. No external map requests.",
+    "review": "Verify filters and selected details correspond to fictional locations; avoid pretending the map is real."
+  },
+  {
+    "id": "grant",
+    "brief": "A fictional small grant programme receives applications. Build a tool to record example applications, score against criteria, compare totals and flag missing evidence without automatically deciding awards.",
+    "review": "Change a score and check totals, missing evidence and separation from human award decisions."
+  }
+]
