@@ -22,3 +22,9 @@ jobs:
         run: docker build -t shipyard-factory:pilot shipyard/factory
       - name: Run synthetic multi-domain sandbox fixtures
         run: node --test shipyard/factory/sandbox.test.mjs
+      - name: Validate cloud Worker JavaScript
+        run: node --check shipyard/factory/cloud-worker.mjs
+      - name: Build cloud fixture image
+        run: docker build -f shipyard/factory/Dockerfile.cloudflare -t shipyard-cloud-smoke:ci shipyard/factory
+      - name: Test cloud HTTP runner locally (no external network)
+        run: node --test shipyard/factory/cloud-smoke.test.mjs
