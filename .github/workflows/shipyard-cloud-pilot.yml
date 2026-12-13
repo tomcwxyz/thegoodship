@@ -1,0 +1,57 @@
+name: Shipyard cloud pilot deployment
+on:
+  workflow_dispatch:
+    inputs:
+      smoke_url:
+        description: 'Optional exact https://shipyard-factory-smoke.<account-subdomain>.workers.dev URL printed by the first deployment'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: shipyard-cloud-pilot
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    environment: shipyard-cloud-pilot
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Deploy standalone pilot only
+        working-directory: shipyard/factory
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SHIPYARD_SMOKE_SECRET: ${{ secrets.SHIPYARD_SMOKE_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test "${#SHIPYARD_SMOKE_SECRET}" -ge 32
+          npx --yes wrangler@4.173.1 deploy --config wrangler.smoke.jsonc
+          printf '%s' "$SHIPYARD_SMOKE_SECRET" | npx --yes wrangler@4.173.1 secret put SHIPYARD_SMOKE_SECRET --config wrangler.smoke.jsonc
+      - name: Execute trusted smoke fixture (optional)
+        if: inputs.smoke_url != ''
+        env:
+          SMOKE_URL: ${{ inputs.smoke_url }}
+          SHIPYARD_SMOKE_SECRET: ${{ secrets.SHIPYARD_SMOKE_SECRET }}
+        run: |
+          set -euo pipefail
+          [[ "$SMOKE_URL" =~ ^https://shipyard-factory-smoke\.[a-z0-9-]+\.workers\.dev/?$ ]]
+          url="${SMOKE_URL%/}/smoke"
+          status=$(curl --silent --show-error --max-time 20 -o /dev/null -w '%{http_code}' -X POST "$url")
+          test "$status" = 403
+          curl --fail-with-body --silent --show-error --max-time 180 -X POST -H "Authorization: Bearer $SHIPYARD_SMOKE_SECRET" "$url" | tee smoke-result.json
+          node -e 'const r=require("./smoke-result.json");if(r.ok!==true||r.containerDestroyed!==true||r.egressProbeBlocked!==true)process.exit(1)'
+      - name: Save smoke result
+        if: inputs.smoke_url != '' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-smoke-result
+          path: smoke-result.json
+          retention-days: 7
