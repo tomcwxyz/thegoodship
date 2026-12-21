@@ -3,3 +3,5 @@ Allow: /
 Disallow: /frameworks/frameworks/
 
 Sitemap: https://good-ship.co.uk/sitemap.xml
+
+Sitemap: https://good-ship.co.uk/sets/sitemap.xml
