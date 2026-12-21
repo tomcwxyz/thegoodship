@@ -1,9 +1,9 @@
 {
   "id": "https://good-ship.co.uk/organisational-resilience/",
   "type": "web_page",
-  "title": "Organisational Resilience & Strategy for Charities | The Good Ship",
-  "name": "Stronger when things change.",
-  "description": "Practical organisational resilience, strategy and facilitation for charities and social enterprises. Explore purpose, money, people and the ability to adapt.",
+  "title": "Organisational Resilience Consultancy for Charities | The Good Ship",
+  "name": "Organisational resilience for charities and social enterprises.",
+  "description": "Organisational resilience consultancy, strategy and facilitated workshops for UK charities and social enterprises. Explore purpose, money, people and collective resilience.",
   "language": "en-GB",
   "publisher": {
     "name": "The Good Ship",
@@ -16,7 +16,7 @@
   "introduction": [
     {
       "type": "paragraph",
-      "text": "Resilience is not a plan for pretending uncertainty will go away. It is the ability to notice change, make choices together and keep moving without losing your purpose."
+      "text": "Stronger when things change. Resilience is not a plan for pretending uncertainty will go away. It is the ability to notice change, make choices together and keep moving without losing your purpose."
     },
     {
       "type": "paragraph",
@@ -27,6 +27,10 @@
     {
       "label": "Talk through your challenge",
       "url": "https://driftforms.app/book/introductory-call---the-good-ship-R9qI4k"
+    },
+    {
+      "label": "Explore the free resilience toolkit",
+      "url": "https://resilience.good-ship.co.uk/"
     }
   ],
   "sections": [
@@ -155,8 +159,16 @@
       ],
       "links": [
         {
-          "label": "Organisational Resilience Toolkit An open toolkit to help organisations explore their resilience in practice.",
+          "label": "Organisational Resilience Toolkit Free self-assessment, nine principles, reflective questions and practical worksheets.",
           "url": "https://resilience.good-ship.co.uk/"
+        },
+        {
+          "label": "Collective Resilience Toolkit A practical guide for networks, partnerships and places.",
+          "url": "https://resilience.good-ship.co.uk/collective"
+        },
+        {
+          "label": "Resilience facilitator packs Free guides and materials for running group and place-based resilience work.",
+          "url": "https://resilience.good-ship.co.uk/facilitators"
         },
         {
           "label": "Garden of Ideas A practical way to think about ideas worth developing, tending or letting go.",
