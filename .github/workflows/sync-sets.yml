@@ -56,6 +56,10 @@ jobs:
           rm -rf sets
           mkdir -p sets
           cp -R "$RUNNER_TEMP/sets-source/dist-hosted/." sets/
+          # The public robots.txt advertises this generated sitemap; do not
+          # publish a partial bundle without its sitemap and brand asset.
+          test -s sets/sitemap.xml
+          test -s sets/sets-favicon.png
 
       - name: Commit when Sets changed
         shell: bash
