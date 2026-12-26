@@ -3,7 +3,7 @@
   "name": "Tools and products",
   "description": "Public information from The Good Ship website. Generated from its HTML, not maintained separately.",
   "source_page": "https://good-ship.co.uk/#tools",
-  "count": 15,
+  "count": 16,
   "items": [
     {
       "id": "sets",
@@ -15,6 +15,17 @@
       "url": "https://good-ship.co.uk/sets/",
       "source_page": "https://good-ship.co.uk/#tools",
       "json_url": "https://good-ship.co.uk/catalogue/tools/sets.json"
+    },
+    {
+      "id": "just-fucking-draw-it",
+      "name": "Just Fucking Draw It",
+      "description": "Make cartoons about organisational nonsense. Choose a starting point, change the words and export your creation.",
+      "category": "resources",
+      "label": "Newly launched",
+      "featured": false,
+      "url": "https://just-fucking-draw-it.vercel.app/",
+      "source_page": "https://good-ship.co.uk/#tools",
+      "json_url": "https://good-ship.co.uk/catalogue/tools/just-fucking-draw-it.json"
     },
     {
       "id": "techfreedom",
