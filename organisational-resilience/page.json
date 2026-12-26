@@ -211,10 +211,22 @@
         },
         {
           "type": "paragraph",
+          "text": "Read the full evaluation (PDF)"
+        },
+        {
+          "type": "paragraph",
+          "text": "The public version retains the final report’s findings and methodology, with the interviewee list and cover contact details removed."
+        },
+        {
+          "type": "paragraph",
           "text": "Explore the organisational resilience toolkit · Explore collective resilience"
         }
       ],
       "links": [
+        {
+          "label": "Read the full evaluation (PDF)",
+          "url": "https://good-ship.co.uk/organisational-resilience/evaluation-2026-public.pdf"
+        },
         {
           "label": "Explore the organisational resilience toolkit",
           "url": "https://resilience.good-ship.co.uk/"
@@ -341,6 +353,10 @@
     {
       "label": "Explore the free resilience toolkit",
       "url": "https://resilience.good-ship.co.uk/"
+    },
+    {
+      "label": "Read the full evaluation (PDF)",
+      "url": "https://good-ship.co.uk/organisational-resilience/evaluation-2026-public.pdf"
     },
     {
       "label": "Explore the organisational resilience toolkit",
