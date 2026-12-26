@@ -4,9 +4,9 @@
   "name": "The Good Ship",
   "description": "Strategy, responsible AI, data, organisational resilience and bespoke digital tools for charities and social enterprises. The Good Ship builds openly.",
   "title": "The Good Ship — Strategy, technology & resilience for social purpose organisations",
-  "summary": "I'm Tom Campbell Watson. I work with social purpose organisations — charities, social enterprises, B Corps, community businesses, and mission-driven public bodies — helping them think clearly about strategy, technology, data architecture, and resilience. The Good Ship combines consultancy, practical product development and open research for the social purpose sector. Sometimes that means helping a team make a better decision; sometimes it's building a bespoke tool through Shipyard , or developing open standards such as Open Org that others can use. I build things as well as advise on them. I believe the best way to understand a problem is to make something that tries to solve it. That's why I've built open tools and data infrastructure alongside my consulting work — each one born from a real need I kept seeing.",
+  "summary": "I'm Tom Campbell Watson. I work with social purpose organisations — charities, social enterprises, B Corps, community businesses, and mission-driven public bodies — helping them think clearly about strategy, technology, data architecture, and resilience. The Good Ship combines consultancy, practical product development and open research for the social purpose sector. Sometimes that means helping a team make a better decision; sometimes it's building a bespoke tool through Shipyard , or developing open standards such as Open Org that others can use. I helped design and co-facilitate Lloyds Bank Foundation’s Organisational Resilience Programme. Its 2026 independent evaluation found strong evidence of strengthened organisational resilience, including practical changes in governance, finance and leadership. Read the evaluation findings and lessons for place-based work.",
   "positioning": {
-    "overview": "I'm Tom Campbell Watson. I work with social purpose organisations — charities, social enterprises, B Corps, community businesses, and mission-driven public bodies — helping them think clearly about strategy, technology, data architecture, and resilience. The Good Ship combines consultancy, practical product development and open research for the social purpose sector. Sometimes that means helping a team make a better decision; sometimes it's building a bespoke tool through Shipyard , or developing open standards such as Open Org that others can use. I build things as well as advise on them. I believe the best way to understand a problem is to make something that tries to solve it. That's why I've built open tools and data infrastructure alongside my consulting work — each one born from a real need I kept seeing.",
+    "overview": "I'm Tom Campbell Watson. I work with social purpose organisations — charities, social enterprises, B Corps, community businesses, and mission-driven public bodies — helping them think clearly about strategy, technology, data architecture, and resilience. The Good Ship combines consultancy, practical product development and open research for the social purpose sector. Sometimes that means helping a team make a better decision; sometimes it's building a bespoke tool through Shipyard , or developing open standards such as Open Org that others can use. I helped design and co-facilitate Lloyds Bank Foundation’s Organisational Resilience Programme. Its 2026 independent evaluation found strong evidence of strengthened organisational resilience, including practical changes in governance, finance and leadership. Read the evaluation findings and lessons for place-based work.",
     "who_we_help": [
       "charities",
       "social enterprises",
@@ -30,7 +30,7 @@
       {
         "id": "organisational-resilience",
         "name": "Organisational Resilience",
-        "description": "Frameworks, assessment, and strategic planning for navigating uncertainty. Purpose, money, people — nine principles for staying flexible.",
+        "description": "Frameworks, assessment and strategic planning for navigating uncertainty. A practical approach to purpose, money and people, informed by independent evaluation.",
         "source_page": "https://good-ship.co.uk/organisational-resilience/"
       },
       {
@@ -54,7 +54,7 @@
     ],
     "how_we_work": [
       "The Good Ship combines consultancy, practical product development and open research for the social purpose sector. Sometimes that means helping a team make a better decision; sometimes it's building a bespoke tool through Shipyard , or developing open standards such as Open Org that others can use.",
-      "I build things as well as advise on them. I believe the best way to understand a problem is to make something that tries to solve it. That's why I've built open tools and data infrastructure alongside my consulting work — each one born from a real need I kept seeing."
+      "I helped design and co-facilitate Lloyds Bank Foundation’s Organisational Resilience Programme. Its 2026 independent evaluation found strong evidence of strengthened organisational resilience, including practical changes in governance, finance and leadership. Read the evaluation findings and lessons for place-based work."
     ],
     "geography": {
       "based_in": "North East England",
