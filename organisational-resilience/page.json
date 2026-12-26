@@ -149,6 +149,83 @@
       "links": []
     },
     {
+      "id": "what-changed-for-organisations-and-places",
+      "heading": "What changed for organisations and places",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "In 2026, I co-facilitated the Lloyds Bank Foundation for England and Wales Organisational Resilience Programme in Great Yarmouth and Telford & Wrekin, building on a programme I helped design. Twenty participants completed the programme between January and June. An independent evaluation by Dr Miranda Lewis and Matthew Davis (m2) found strong evidence that the programme strengthened organisational resilience."
+        },
+        {
+          "type": "subheading",
+          "level": 3,
+          "text": "More confident leadership"
+        },
+        {
+          "type": "paragraph",
+          "text": "Participants described moving from firefighting towards more strategic thinking, making deliberate choices about risk, funding and partnerships, and learning from peers."
+        },
+        {
+          "type": "subheading",
+          "level": 3,
+          "text": "Changes in practice"
+        },
+        {
+          "type": "paragraph",
+          "text": "Reported changes included better cashflow forecasting, clearer governance, more strategic use of reserves, greater delegation and stronger support for staff."
+        },
+        {
+          "type": "subheading",
+          "level": 3,
+          "text": "Stronger local relationships"
+        },
+        {
+          "type": "paragraph",
+          "text": "Participants described greater trust, resource sharing and new collaborations. In Great Yarmouth, the cohort continued to meet after the programme; wider collective outcomes were more mixed in Telford & Wrekin."
+        },
+        {
+          "type": "subheading",
+          "level": 3,
+          "text": "What made the difference?"
+        },
+        {
+          "type": "paragraph",
+          "text": "The evaluation identified a clear Purpose, Money and People framework, responsive facilitation, protected time for reflection, peer learning and practical resources as important enabling factors. It also highlighted local knowledge and trusted convening."
+        },
+        {
+          "type": "subheading",
+          "level": 3,
+          "text": "Place matters"
+        },
+        {
+          "type": "paragraph",
+          "text": "Organisational resilience can provide a foundation for place resilience, but stronger organisations do not automatically create stronger systems. The evaluation recommends adapting support to the relationships, infrastructure, geography and readiness of each place rather than rolling out an identical programme everywhere."
+        },
+        {
+          "type": "paragraph",
+          "text": "Future work would benefit from clearer recruitment expectations, structured support between sessions, follow-up and greater attention to sustainable leadership."
+        },
+        {
+          "type": "paragraph",
+          "text": "Source: Dr Miranda Lewis and Matthew Davis, Lloyds Bank Foundation for England and Wales: Organisational Resilience Programme — Evaluation report , 17 December 2026, pp. 2–14. The evaluation draws on stakeholder and facilitator interviews, observation and interviews with 14 of the 20 participants who completed the programme. The findings describe reported and observed changes; longer-term effects on local systems remain uncertain."
+        },
+        {
+          "type": "paragraph",
+          "text": "Explore the organisational resilience toolkit · Explore collective resilience"
+        }
+      ],
+      "links": [
+        {
+          "label": "Explore the organisational resilience toolkit",
+          "url": "https://resilience.good-ship.co.uk/"
+        },
+        {
+          "label": "Explore collective resilience",
+          "url": "https://resilience.good-ship.co.uk/collective"
+        }
+      ]
+    },
+    {
       "id": "take-a-look-at-the-tools",
       "heading": "Take a look at the tools",
       "blocks": [
@@ -264,6 +341,14 @@
     {
       "label": "Explore the free resilience toolkit",
       "url": "https://resilience.good-ship.co.uk/"
+    },
+    {
+      "label": "Explore the organisational resilience toolkit",
+      "url": "https://resilience.good-ship.co.uk/"
+    },
+    {
+      "label": "Explore collective resilience",
+      "url": "https://resilience.good-ship.co.uk/collective"
     },
     {
       "label": "Organisational Resilience Toolkit Free self-assessment, nine principles, reflective questions and practical worksheets.",
